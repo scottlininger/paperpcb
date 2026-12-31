@@ -51,6 +51,12 @@ Headlines are tracked at -0.02em; labels at 0 to +0.01em.
 * **A selected tool or part**: a 2px accent border on its left, not a change of background.
 * **The Inspector's rows**: zebra stripes of two surfaces, not grid lines.
 
+## My boards
+
+File ▸ Open, and My boards in the account menu, open a dialog over the editor (`BoardList.mjs`): a grid of cards, the board saved last first. A card is the board's thumbnail, its name and when it was saved, and clicking it opens the board. The open board's card has an outline. Each card has two small actions: Rename swaps the name for a field (Enter keeps it, Escape leaves it), and Delete turns into "Delete?" and deletes on the second click. With nobody signed in, sign-in opens instead.
+
+Beside the board's name in the header, a quiet line says whether the open board is saved (DATA.md "Saving").
+
 ## Do
 
 * Lift a button 1px on hover.

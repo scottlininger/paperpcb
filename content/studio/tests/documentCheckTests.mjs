@@ -96,7 +96,7 @@ QUnit.testWithAwait('a refused file leaves the open board as it was', async asse
 
   let threw = false;
   try {
-    await site.loadDocument({ format: 'paperpcb', version: 2, unit: 'mm',
+    await site.loadDocument({ format: 'paperpcb', version: 1, unit: 'mm',
       objects: [{ type: 'Image', src: 'https://example.com/a.png' }] });
   } catch { threw = true; }
 

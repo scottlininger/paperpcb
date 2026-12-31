@@ -9,6 +9,8 @@ Everything not started yet. The current work is in [PLAN.md](PLAN.md).
 
 ## Studio
 
+* **Images nobody uses**: an image stays in Storage after the last board that used it is deleted. Sweep them, or count their uses.
+* **A live test page**: Studio's saving, run in the browser against the real project under boards made for the test. The rules are tested against the emulators, and saving against a mock.
 * **Text that edits in place**: the Text tool drops a text but doesn't start editing; clicking an existing text should edit it, and clicking away commit it.
 * **What is only drawn**: the Grid Visibility toggle, the sidebar's view toggles, a minimap.
 * **SVG as an image**: paste or import an SVG as its own kind of object, at its real size (a pasted bitmap is assumed to be 300 DPI). Share a base with the bitmap image only once both exist.
@@ -24,7 +26,7 @@ Everything not started yet. The current work is in [PLAN.md](PLAN.md).
 * **Nets**: a graph of pins and segments, for rule checks, T-junctions and fan-out. Until then, duplicate traces between two pins are allowed.
 * **A trace's width** in the Inspector.
 * **A Layer Manager** panel.
-* **Live editing**: listen to a board's objects and apply remote changes to the canvas, with rules for undo and for two writers. The data is already one record per object (PLAN.md "Decided"). Comes with sharing.
+* **Live editing**: listen to a board's objects and apply remote changes to the canvas, with rules for undo and for two writers. The data is already one record per object (`research/studio/DATA.md` "Saving"); until this, the last write wins. Comes with sharing.
 * **Self-hosted fonts, icons and libraries**: Inter, the icon sets, Fabric and Shoelace come from other people's servers at run time, with no integrity hashes (research/studio/SECURITY.md "Third-party code").
 * **Cutter hardware**: a section for a home-built trace cutter and its firmware, if it comes to that.
 * **Share a board by link**: a `public` flag in the rules, and either the owner in the link or a `shared/{shareId}` branch that points at the board.

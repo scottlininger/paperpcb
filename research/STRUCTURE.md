@@ -72,6 +72,9 @@ paperpcb/
 │                         database.rules.json from it, and tests/ for the emulator suite
 │                         (research/studio/SECURITY.md "Rules").
 ├── database.rules.json   Built and committed: exactly what is deployed.
+├── storage.rules         Storage's rules, written by hand.
+├── storage.cors.json     The bucket's CORS setting, which lets Studio read an image's bytes.
+│                         Not deployed by Firebase: set once with gsutil (below).
 ├── node_modules/         gitignored.
 └── www/                  gitignored. The build's output; Firebase serves this folder.
 ```
@@ -91,6 +94,7 @@ paperpcb/
 - **A page has no `.html` and no slash after it**: `/docs`, `/docs/machines`, `/docs/materials/vinyl`. Firebase's `cleanUrls` drops the `.html`.
 - **A folder's index page is written beside the folder**, not in it: `content/docs/index.md` becomes `www/docs.html`, and `content/docs/machines/index.md` becomes `www/docs/machines.html`. That is what lets Firebase serve it at `/docs` with no slash while raw folders keep theirs.
 - **A raw folder keeps its `index.html` and its slash**: `/tools/PcbMaker/`, `/studio/`. Its relative links (`pcb-maker.js`, `./css/editor-site.css`) need the slash to resolve inside the folder.
+- **A board's address, `/studio/{boardId}`, is Studio's page**, by a rewrite in `firebase.json` that matches only an id's fourteen characters. The page's links are relative, so they still lead into `/studio/`.
 - **Studio's address typed without the slash is sent on with it** (`/studio` to `/studio/`, `/studio/tests` to `/studio/tests/`), by a redirect in `firebase.json`. Without it Firebase serves the page at `/studio` and every relative link in it breaks.
 - **A docs address typed with a slash is sent on without it** (`/docs/` to `/docs`), by a redirect in `firebase.json`.
 - Why not `trailingSlash: false`: it strips the slash from raw folders too, and every relative link in a tool breaks.
@@ -148,6 +152,14 @@ Node builds; Firebase serves.
 - **`docs.css` and `landings.css` are Pico's docs site's own**, with a few changes of ours in `docs.css` (the docs layout applies only to `main.docs-page`). They still carry rules for pages we don't have; trimming them can wait.
 - **The browser does almost nothing.** Every page is built ahead of time; only the phone menu and "Jump to" highlighting run there.
 - **Four dependencies** (`ejs`, `marked`, `highlight.js`, `yaml`) and no framework. A new one has to earn its place.
+
+## Storage's CORS setting
+
+Studio reads an image's bytes from Storage with a request from the page, which the bucket allows only for the origins in `storage.cors.json` (paperpcb.org, the project's two Firebase addresses, and localhost:5070). Firebase does not deploy it. After a change to that file:
+
+```
+gsutil cors set storage.cors.json gs://paperpcb.firebasestorage.app
+```
 
 ## Before launch
 

@@ -12,17 +12,24 @@ const menus = {
         label: 'New',
         icon: 'note_add',
         shortcut: 'Ctrl+N',
-        action: (site) => site.newDocument(),
+        action: (site) => site.newBoard(),
       },
       Open: {
         label: 'Open…', icon: 'folder_open', shortcut: 'Ctrl+O',
+        action: (site) => site.openBoards(),
+      },
+      OpenFile: {
+        label: 'Open a File…', icon: 'upload_file',
         action: (site) => site.openFromFile(),
       },
       Save: {
         label: 'Save', icon: 'save', shortcut: 'Ctrl+S',
         action: (site) => site.save(),
       },
-      SaveAs: { label: 'Save As…', icon: 'save_as' },
+      Download: {
+        label: 'Download a File', icon: 'download',
+        action: (site) => site.saveToFile(),
+      },
       sep1: { separator: true },
       Import: {
         label: 'Import KiCad…', icon: 'upload',

@@ -43,6 +43,9 @@ export async function waitForReady() {
 // the editor's initial-boot zoom.
 export function resetSite() {
   const site = getSite();
+  // First, so that clearing the canvas is not saved as an edit to a board a
+  // test left open.
+  site.boardSaver.detach_();
   site.fabric.discardActiveObject();
   site.fabric.clear();
   site.fabric.backgroundColor = '';
@@ -52,5 +55,30 @@ export function resetSite() {
   site.setGridSnapOverrideMm(null);
   site.fabric.setViewportTransform([PX_PER_MM, 0, 0, PX_PER_MM, 0, 0]);
   site.fabric.requestRenderAll();
+  return site;
+}
+
+// For the tests of saved boards: nobody signed in, an empty MockStore, and
+// a saver that remembers no images. Saves are immediate (flush()), never on
+// a timer.
+export async function resetBoards() {
+  const site = resetSite();
+  site.auth.becomeNobody();
+  site.auth.calls.length = 0;
+  await site.boardSaver.writing;
+  site.boardSaver.detach_();
+  site.boardSaver.lastUid = null;
+  site.boardSaver.wantsSave = false;
+  site.boardSaver.wantsOpen = null;
+  const store = site.store;
+  store.tree = {};
+  store.blobs.clear();
+  store.calls.length = 0;
+  store.failures = {};
+  const images = site.boardSaver.images;
+  images.hashes.clear();
+  images.kept.clear();
+  images.missing.clear();
+  site.boardName = 'Untitled-PCB';
   return site;
 }

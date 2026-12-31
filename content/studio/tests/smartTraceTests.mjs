@@ -526,17 +526,19 @@ QUnit.testWithAwait('a trace referencing a missing pin is dropped on load', asyn
   assert.strictEqual(pins(site).length, 2, 'pins still loaded');
 });
 
-QUnit.testWithAwait('loader tolerates a document missing the version field', async assert => {
+QUnit.testWithAwait('a document of another version, or of none, is refused', async assert => {
   const site = getSite();
   const [pinA, pinB] = await twoPins(site);
   await sim.dragTrace(pinA, pinB);
   const doc = site.serializeDocument();
-  delete doc.version;
+  assert.strictEqual(doc.version, 1);
 
-  let threw = false;
-  try { await site.loadDocument(doc); } catch { threw = true; }
-  assert.notOk(threw, 'load did not throw');
-  assert.strictEqual(traces(site).length, 1, 'trace still loaded');
+  for (const version of [undefined, 0, 2, '1']) {
+    let threw = false;
+    try { await site.loadDocument({ ...doc, version }); } catch { threw = true; }
+    assert.true(threw, 'refused: ' + version);
+  }
+  assert.strictEqual(traces(site).length, 1, 'and the board is as it was');
 });
 
 // ---- Step 7: delete / cut / convert cascade ----

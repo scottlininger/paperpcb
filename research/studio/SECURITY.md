@@ -21,10 +21,17 @@ Studio works with nobody signed in: drawing, the parts library, and saving to an
 
 The Realtime Database's rules are the only thing that protects its data: the web app's configuration is public. They are written in `rules/database.rules.src`, built into `database.rules.json` by `rules/build.mjs` (which fills in `@include` lines, since the rules language has none), and the built file is committed so git shows exactly what is deployed. `npm test` fails when it is stale, and `firebase deploy --only database` refuses to deploy a stale one.
 
+The same goes for Storage, whose rules are `storage.rules`, written by hand and deployed as they are.
+
 * **Nothing is readable or writable** unless a rule says so.
 * **`accounts/{uid}`** is readable and writable only by the person signed in as that uid, who may also delete it. It holds exactly `name` (text, up to 100 characters, may be empty), `email` (the address in the person's own token) and `createdAt` (the server's time when first written, and never changed after).
 
-`rules/tests/rules.test.mjs` tries each of these as real signed-in clients against the emulators (`npm run test:emulator`).
+* **`boards/{uid}/{boardId}`**, a person's list of boards, is readable and writable only by that person. A board's id is fourteen digits and lower-case letters. An entry holds exactly `name` (text, 1 to 100 characters), `createdAt` (the server's time, set once), `updatedAt` and `thumbnail` (the server's time whenever written; `thumbnail` may be absent) and `version` (a number).
+* **`boardObjects/{uid}/{boardId}/{objectId}`**, a board's drawing, is readable and writable only by that person. A record is a string of at most a million characters, under an id of the same shape, and only under a board that is in the person's list.
+* **`images/{uid}/{hash}`** in Storage is readable, writable and deletable only by that person. A file there is named by 64 hex characters, is a PNG, JPEG, GIF, WebP or SVG by its content type, and is at most 10 MB. The rules cannot check that the name is the hash of the bytes; a wrong one only harms its owner's own boards.
+* **`thumbnails/{uid}/{boardId}`** in Storage is the same, named by a board's id, and at most 1 MB.
+
+What is in a record is not checked by the rules: it is checked when the board is opened, as a file is ("Opened files"). `rules/tests/` tries each of these as real signed-in clients against the emulators (`npm run test:emulator`).
 
 ## User content
 
@@ -48,7 +55,9 @@ Two checks, both in `mjs/text.mjs`:
 
 ## Image addresses
 
-The only image address a file or the clipboard may carry is an image embedded as a data URL (`isImageDataUrl` in `mjs/text.mjs`: PNG, JPEG, GIF, WebP or SVG). An SVG is loaded as an image, where scripts in it don't run. A remote address is refused: opening a file must not make the browser fetch something from a server of the file's choosing.
+The only image address a file, the clipboard or a saved board's record may hand to the canvas is an image embedded as a data URL (`isImageDataUrl` in `mjs/text.mjs`: PNG, JPEG, GIF, WebP or SVG). An SVG is loaded as an image, where scripts in it don't run. A remote address is refused: opening a file must not make the browser fetch something from a server of the file's choosing.
+
+A saved board names its images by hash (`pcb-image:{hash}`, DATA.md "Images"). A reference is never used as an address: the bytes are read from the person's own folder in Storage and put back as a data URL before the objects are checked and loaded. A thumbnail in My boards is shown the same way.
 
 The library's own definitions name their images by path. Those paths are resolved against the library's folder and never come from a file: `documentcheck.mjs` drops a path and a base address from any part that arrives in one.
 

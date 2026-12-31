@@ -33,14 +33,21 @@ import { layerRank } from './layers.mjs';
 import { safeIconName } from './text.mjs';
 import { checkObjects } from './documentcheck.mjs';
 import AccountButton from './AccountButton.mjs';
+import BoardSaver from './BoardSaver.mjs';
+import BoardList from './BoardList.mjs';
+import { DEFAULT_BOARD_NAME, MAX_BOARD_NAME_LENGTH, cleanBoardName } from './Boards.mjs';
+import { isId, newId } from './storeKeys.mjs';
 import { PRODUCT_NAME } from './config.mjs';
 import { PX_PER_MM, DEFAULT_GRID_MM, DEFAULT_ZOOM, formatLength, mmToIn } from './units.mjs';
 
 export default class EditorSite {
-  // `auth` is an Auth, a stand-in with the same methods, or null when there
-  // is nothing to sign in to (startstudio.mjs).
-  constructor({ auth = null } = {}) {
+  // `auth` is an Auth and `store` a Store, or stand-ins with the same
+  // methods, or null when there is nothing to sign in to (startstudio.mjs).
+  // `makeGoogle` stands in for Google's One Tap in the tests.
+  constructor({ auth = null, store = null, makeGoogle } = {}) {
     this.auth = auth;
+    this.store = store;
+    this.makeGoogle = makeGoogle;
     this.Fabric = fabric;
     this.menus = menus;
     // Catalog entries; populated from the ComponentLibrary manifest once
@@ -77,7 +84,13 @@ export default class EditorSite {
     this._mountFabric();
 
     this.commandStack = new CommandStack({
-      onChange: () => this._refreshMenuEnabled(),
+      onChange: () => {
+        this._refreshMenuEnabled();
+        // Every edit goes through the command stack, so this is where a
+        // saved board learns it has changed (research/studio/DATA.md
+        // "Saving").
+        this.boardSaver?.touch();
+      },
     });
     this.contextMenu = new ContextMenu({ site: this });
     this.clipboard = new Clipboard({ site: this });
@@ -109,9 +122,17 @@ export default class EditorSite {
 
     // Not awaited: who is signed in can arrive after the editor is ready.
     this.accountButton = new AccountButton({
-      site: this, auth: this.auth, element: document.getElementById('accountButton'),
+      site: this, auth: this.auth, element: document.getElementById('accountButton'), makeGoogle: this.makeGoogle,
     });
-    this.accountButton.start();
+    this.accountReady = this.accountButton.start();
+
+    // Not awaited either: it opens the board the address names once Auth
+    // knows who is signed in.
+    this.boardSaver = new BoardSaver({
+      site: this, auth: this.auth, store: this.store, element: document.getElementById('saveStatus'),
+    });
+    this.boardList = new BoardList({ site: this, saver: this.boardSaver });
+    this.boardsReady = this.boardSaver.start();
 
     for (const [id, Klass] of Object.entries(tools)) {
       this.tools[id] = new Klass({ site: this });
@@ -494,19 +515,45 @@ export default class EditorSite {
   // is portable with no library access and needs no separate embed pass.
 
   static FILE_FORMAT = 'paperpcb';
-  // v2: traces are strict pin-to-pin with bonds persisted on
-  // data.endpoints[].pinId; pin ids are stable across save/load. The loader
-  // accepts older files (it only gates on FILE_FORMAT) but legacy free-draw
-  // traces, having no bonded pins, are dropped on load.
-  static FILE_VERSION = 2;
+  // The one version there is. A file of any other version is refused: no
+  // older format is read (research/studio/ARCHITECTURE.md "The file").
+  static FILE_VERSION = 1;
 
   serializeDocument() {
     return {
       format: EditorSite.FILE_FORMAT,
       version: EditorSite.FILE_VERSION,
       unit: 'mm',
-      objects: this.fabric.getObjects().map(o => o.toObject(['data'])),
+      objects: this.serializeObjects(),
     };
+  }
+
+  // Every top-level object as JSON, with its `data`, placed where it is on
+  // the board. Through the canvas rather than each object's own toObject():
+  // while several objects are selected together their left/top are relative
+  // to the selection, and the canvas puts them back in board coordinates.
+  serializeObjects() {
+    return this.fabric.getObjects().map(o => this.fabric._toObject(o, 'toObject', ['data']));
+  }
+
+  // The board's name, as the header shows it.
+  get boardName() {
+    return cleanBoardName(document.getElementById('boardName')?.value);
+  }
+
+  set boardName(name) {
+    const el = document.getElementById('boardName');
+    if (el) el.value = cleanBoardName(name);
+  }
+
+  // Gives a top-level object its id, data.oid, when it has none, or has one
+  // another object on the canvas already holds (a paste, or a file that
+  // repeats one). Saved boards keep one record per id
+  // (research/studio/DATA.md "Ids").
+  _ensureObjectId(obj) {
+    const oid = obj.data?.oid;
+    if (isId(oid) && !this.fabric.getObjects().some(o => o !== obj && o.data?.oid === oid)) return;
+    obj.data = { ...obj.data, oid: newId() };
   }
 
   // Replace the canvas with a parsed document. Async: enlivenObjects has to
@@ -516,6 +563,9 @@ export default class EditorSite {
   async loadDocument(doc) {
     if (!doc || doc.format !== EditorSite.FILE_FORMAT || !Array.isArray(doc.objects)) {
       throw new Error(`Not a ${PRODUCT_NAME} document`);
+    }
+    if (doc.version !== EditorSite.FILE_VERSION) {
+      throw new Error(`A ${PRODUCT_NAME} document of a version this editor does not read`);
     }
     // Throws when the file holds anything the editor would not have written
     // (research/studio/SECURITY.md "Opened files"), before the canvas is
@@ -532,7 +582,7 @@ export default class EditorSite {
 
     // Pin ids are preserved on load (Pin.adopt), so bonds can be rebuilt
     // from each trace's persisted endpoints. Strict invariant: drop any
-    // trace whose two pins aren't both present (e.g. a corrupt/legacy file),
+    // trace whose two pins aren't both present (a corrupt file),
     // then re-derive the survivors' geometry from the loaded pin centers and
     // restore the trace-on-top layering.
     for (const obj of added) {
@@ -554,9 +604,7 @@ export default class EditorSite {
   }
 
   _projectName() {
-    const el = document.getElementById('boardName');
-    const name = (el?.value || 'Untitled-PCB').trim() || 'Untitled-PCB';
-    return name.replace(/[^\w.-]+/g, '_');
+    return this.boardName.replace(/[^\w.-]+/g, '_');
   }
 
   saveToFile() {
@@ -571,7 +619,25 @@ export default class EditorSite {
     this.toast('Design saved!', 'save');
   }
 
-  save() { this.saveToFile(); }
+  // File ▸ Save: to the person's boards, or to a file when there is no
+  // account to save to.
+  save() { return this.boardSaver.save(); }
+
+  // File ▸ New.
+  async newBoard() {
+    if (this.boardSaver.enabled) {
+      await this.boardSaver.newBoard();
+    } else {
+      this.newDocument();
+      this.boardName = DEFAULT_BOARD_NAME;
+    }
+  }
+
+  // File ▸ Open: My boards, or a file when there is no account.
+  openBoards() {
+    if (this.boardSaver.enabled) this.boardList.open();
+    else this.openFromFile();
+  }
 
   openFromFile() {
     const input = document.createElement('input');
@@ -583,7 +649,9 @@ export default class EditorSite {
       const reader = new FileReader();
       reader.onload = async () => {
         try {
-          await this.loadDocument(JSON.parse(reader.result));
+          // Through the saver, so a file never lands on top of a saved
+          // board and overwrites it.
+          await this.boardSaver.openFile(JSON.parse(reader.result));
           this.toast('Design opened', 'folder_open');
         } catch (err) {
           console.warn('[open] load failed', err);
@@ -872,7 +940,8 @@ export default class EditorSite {
           <div class="pcb-header-left">
             <img class="pcb-logo" alt="" />
             <div class="pcb-header-divider"></div>
-            <input class="pcb-project-name" id="boardName" type="text" value="Untitled-PCB" spellcheck="false" autocomplete="off" />
+            <input class="pcb-project-name" id="boardName" type="text" spellcheck="false" autocomplete="off" />
+            <span class="pcb-save-status" id="saveStatus" role="status"></span>
           </div>
           <div class="pcb-header-right">
             <sl-button pill size="small" id="btnShare">
@@ -1160,6 +1229,14 @@ export default class EditorSite {
   _wireHeader() {
     document.getElementById('btnShare').addEventListener('click', () => console.log('[header] share'));
     document.getElementById('btnExport').addEventListener('click', () => console.log('[header] export'));
+    const name = document.getElementById('boardName');
+    name.maxLength = MAX_BOARD_NAME_LENGTH;
+    name.value = DEFAULT_BOARD_NAME;
+    // A name is saved like any other change to the board.
+    name.addEventListener('change', () => {
+      this.boardName = name.value;
+      this.boardSaver.touch();
+    });
   }
 
   // ------------- Fabric -------------
@@ -1194,7 +1271,10 @@ export default class EditorSite {
     // above components, no matter what order objects are added in (e.g.
     // placing a pin AFTER a trace, or pasting a mixed selection). Any add
     // re-sorts; the guard makes the reorder itself a no-op for the listener.
-    this.fabric.on('object:added', () => this.restackByLayer());
+    this.fabric.on('object:added', ({ target }) => {
+      this._ensureObjectId(target);
+      this.restackByLayer();
+    });
 
     // Keep the CSS dot grid on .pcb-canvas in sync with Fabric's viewport.
     this._canvasEl = document.getElementById('canvas');

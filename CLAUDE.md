@@ -10,7 +10,7 @@ Where everything lives, and how the build reads it, is in `research/STRUCTURE.md
 * `www/`: the build's output, which Firebase Hosting serves. Generated and gitignored: never edit it by hand, and neither `node_modules/`.
 * `scripts/`: the build (`build.mjs`) and its tests. `layouts/`: the EJS layouts and partials every page is rendered into.
 * `nav.mjs`: the header's links and the docs' chapters. The build fails when it and `content/docs/` disagree. A page that isn't written yet is a `draft: true` page that says "coming soon".
-* `content/studio/`: Studio, the board editor, at `/studio/`, with its tests at `/studio/tests/`. The build copies the folder untouched. How it works is in `research/studio/` (ARCHITECTURE, UI, TESTING, COMPONENTS, TRACES).
+* `content/studio/`: Studio, the board editor, at `/studio/`, with its tests at `/studio/tests/`. The build copies the folder untouched. How it works is in `research/studio/` (ARCHITECTURE, DATA, SECURITY, UI, TESTING, COMPONENTS, TRACES).
 * `content/tools/`: Scott's quick proofs of concept, one folder each, deployed with the site (`content/tools/README.md`). The build copies the folder untouched. They aren't held to the rules below: don't tidy them unless asked, and nothing outside the folder imports from it. `PcbMaker/` converts Gerber zips and PSDs into per-layer SVG, PNG, STL and STEP; Studio's import and export are built from copies of its parsers.
 * `rules/`: the database rules. Edit `rules/database.rules.src`, then `node rules/build.mjs` writes `database.rules.json`, which is committed. Never edit the built file.
 * `research/`: the plan, the backlog, the ground rules, the vocabulary, and the as-built docs. `research/design/` holds source artwork (PSDs). Never served.
@@ -20,7 +20,7 @@ Where everything lives, and how the build reads it, is in `research/STRUCTURE.md
 * `npm run build`: builds `content/` into `www/`, and fails on a broken link, a missing image, or a docs page and `nav.mjs` that disagree.
 * `npm run dev`: rebuilds on every change and serves `www/` with `firebase serve` at http://localhost:5070. `npm run watch` only rebuilds.
 * `npm test`: the build's tests (`node --test`), and that `database.rules.json` is up to date.
-* `npm run emulators`: the Auth and database emulators (ports 9199 and 9110), for http://localhost:5070/studio/?emulator. `npm run test:emulator`: the rules' tests, run against them. Studio's tests run in the browser, at http://localhost:5070/studio/tests/ (`research/studio/TESTING.md`).
+* `npm run emulators`: the Auth, database and Storage emulators (ports 9199, 9110 and 9299), for http://localhost:5070/studio/?emulator. `npm run test:emulator`: the rules' tests, run against them. Studio's tests run in the browser, at http://localhost:5070/studio/tests/ (`research/studio/TESTING.md`).
 
 ## Process
 
@@ -59,8 +59,10 @@ For Studio and anything new in the browser, but not `tools/`. The build's script
 * Logic with edge cases gets tests in the same phase it is written. Tests never load Firebase: they use mocks. A change to the rules gets a test in `rules/tests/`.
 * **Keep the chrome-devtools windows few.** Reuse one working page with `navigate_page` instead of opening another per check. Before handing work back, `list_pages` and close every page Claude opened that isn't still needed. Never close pages Scott opened, and never the last page.
 * `npm test` runs the build's tests. A change to `scripts/` gets a test there.
-* Studio's QUnit suites run at `/studio/tests/`: 188 tests against the real editor in an iframe, with a `FakeAuth`. Run them after any change to `content/studio/`, in a fresh isolated context (`research/studio/TESTING.md`).
+* Studio's QUnit suites run at `/studio/tests/`: 250 tests against the real editor in an iframe, with a `FakeAuth` and a `MockStore`. Run them after any change to `content/studio/`, in a fresh isolated context (`research/studio/TESTING.md`).
 
 ## Data
 
-* Realtime Database, project `paperpcb`. So far `accounts/{uid}` (name, email, createdAt), readable and writable only by that person (`research/studio/SECURITY.md` "Rules"). PLAN.md "Decided" has the rest of the tree, which the saved-boards phase builds (`boards/{uid}/{boardId}`, `boardObjects/{uid}/{boardId}/{objectId}`, images in Storage). When it's built, this section says where it lives and points at `research/studio/DATA.md`.
+* Realtime Database and Storage, project `paperpcb` (`research/studio/DATA.md`): `accounts/{uid}`; `boards/{uid}/{boardId}`, the list of a person's boards; `boardObjects/{uid}/{boardId}/{objectId}`, one record per top-level object, its JSON as a string; and in Storage `images/{uid}/{hash}` and `thumbnails/{uid}/{boardId}`. A person reads and writes only under their own uid (`research/studio/SECURITY.md` "Rules").
+* Only `Store.mjs` talks to the database and Storage. A saved board holds its images by hash, never embedded and never as an address; on the canvas and in a file they are data URLs.
+* Storage's rules are `storage.rules`, deployed with `firebase deploy --only storage`. Its CORS setting is `storage.cors.json`, set with `gsutil` (`research/STRUCTURE.md` "Storage's CORS setting").

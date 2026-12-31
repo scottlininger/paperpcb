@@ -124,12 +124,17 @@ export default class AccountButton {
     const who = this.document.createElement('sl-menu-label');
     who.className = 'pcb-account-email';
     who.textContent = user.email || '';
+    const boards = this.document.createElement('sl-menu-item');
+    boards.id = 'btnMyBoards';
+    boards.className = 'pcb-menu-item';
+    boards.textContent = 'My boards';
     const signOut = this.document.createElement('sl-menu-item');
     signOut.id = 'btnSignOut';
     signOut.className = 'pcb-menu-item';
     signOut.textContent = 'Sign out';
-    menu.append(who, this.document.createElement('sl-divider'), signOut);
+    menu.append(who, this.document.createElement('sl-divider'), boards, signOut);
     menu.addEventListener('sl-select', (e) => {
+      if (e.detail.item === boards) this.site.boardList.open();
       if (e.detail.item === signOut) this.signOut_();
     });
 
@@ -140,6 +145,12 @@ export default class AccountButton {
   async signOut_() {
     // One Tap must not sign the same person straight back in.
     GoogleIdentity.disableAutoSelect(this.document);
+    // The open board is saved and cleared first, so the next person at
+    // this computer does not see it (research/studio/DATA.md "Signing out").
+    if (!await this.site.boardSaver.beforeSignOut()) {
+      this.site.toast('Could not save this board, so you are still signed in', 'error');
+      return;
+    }
     try {
       await this.auth.signOut();
     } catch (e) {

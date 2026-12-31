@@ -1,0 +1,17 @@
+[
+  {
+    "origin": [
+      "https://paperpcb.org",
+      "https://paperpcb.web.app",
+      "https://paperpcb.firebaseapp.com",
+      "http://localhost:5070"
+    ],
+    "method": [
+      "GET"
+    ],
+    "responseHeader": [
+      "Content-Type"
+    ],
+    "maxAgeSeconds": 3600
+  }
+]

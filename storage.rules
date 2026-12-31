@@ -1,0 +1,28 @@
+rules_version = '2';
+
+// PaperPCB's Storage rules (research/studio/SECURITY.md "Rules"). Nothing
+// is readable or writable unless a rule below says so.
+service firebase.storage {
+  match /b/{bucket}/o {
+    // An image that is one of the kinds the editor embeds, and not too big.
+    function isImage(maxBytes) {
+      return request.resource.size <= maxBytes
+          && request.resource.contentType.matches('image/(png|jpeg|gif|webp|svg[+]xml)');
+    }
+
+    // A person's images, each stored once under the SHA-256 of its bytes.
+    // Theirs alone to read, write and delete.
+    match /images/{uid}/{hash} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+          && hash.matches('^[0-9a-f]{64}$') && isImage(10 * 1024 * 1024);
+    }
+
+    // A board's thumbnail, for My boards.
+    match /thumbnails/{uid}/{boardId} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+          && boardId.matches('^[0-9a-z]{14}$') && isImage(1024 * 1024);
+    }
+  }
+}

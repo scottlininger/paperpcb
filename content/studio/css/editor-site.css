@@ -120,6 +120,17 @@ input, textarea, [contenteditable] {
   background-color: var(--surface-container-high);
 }
 
+/* Whether the open board is saved (BoardSaver.mjs). Empty for a local drawing. */
+.pcb-save-status {
+  font-size: 0.8rem;
+  color: var(--outline);
+  white-space: nowrap;
+}
+
+.pcb-save-status[data-status="error"] {
+  color: var(--error);
+}
+
 .pcb-header-divider {
   height: 1rem;
   width: 1px;
@@ -1074,4 +1085,146 @@ html {
 
 .pcb-sign-in-link:hover {
   text-decoration: underline;
+}
+
+/* My boards (BoardList.mjs): a grid of cards, each a thumbnail, a name and
+   when it was saved. */
+.pcb-board-dialog {
+  --width: min(56rem, 92vw);
+}
+
+.pcb-board-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 1rem;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.pcb-board-message {
+  grid-column: 1 / -1;
+  color: var(--on-surface-variant);
+  padding: 2rem 0;
+  text-align: center;
+}
+
+.pcb-board-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface-container-high);
+  border: 1px solid transparent;
+  border-radius: var(--border-radius-lg);
+  overflow: hidden;
+}
+
+.pcb-board-card.is-open {
+  border-color: var(--primary-container);
+}
+
+.pcb-board-open {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font: inherit;
+  color: var(--on-surface);
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 0 0 0.6rem;
+  cursor: pointer;
+}
+
+/* The picture's box is there before the picture is, so cards don't jump. */
+.pcb-board-open::before {
+  content: "";
+  display: block;
+  aspect-ratio: 320 / 200;
+  background-color: var(--surface);
+}
+
+.pcb-board-thumbnail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 320 / 200;
+  object-fit: cover;
+}
+
+.pcb-board-thumbnail[hidden] {
+  display: none;
+}
+
+.pcb-board-name,
+.pcb-board-when {
+  padding: 0 0.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pcb-board-name {
+  margin-top: 0.6rem;
+  font-weight: 600;
+}
+
+.pcb-board-when {
+  font-size: 0.75rem;
+  color: var(--on-surface-variant);
+}
+
+.pcb-board-open:hover .pcb-board-name {
+  color: var(--primary);
+}
+
+.pcb-board-open:focus-visible,
+.pcb-board-action:focus-visible {
+  outline: 2px solid var(--primary-container);
+  outline-offset: -2px;
+}
+
+.pcb-board-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  padding: 0 0.5rem 0.5rem;
+}
+
+.pcb-board-action {
+  display: inline-flex;
+  align-items: center;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--on-surface-variant);
+  background: none;
+  border: 0;
+  border-radius: var(--border-radius-md);
+  padding: 0.3rem 0.4rem;
+  cursor: pointer;
+}
+
+.pcb-board-action:hover {
+  color: var(--on-surface);
+  background-color: var(--surface-container-highest);
+}
+
+.pcb-board-action.danger:hover,
+.pcb-board-action.is-confirming {
+  color: var(--error);
+}
+
+.pcb-board-rename {
+  padding: 0 0.5rem 0.5rem;
+}
+
+.pcb-board-rename input {
+  width: 100%;
+  font: inherit;
+  color: var(--on-surface);
+  background-color: var(--surface-container-low);
+  border: 1px solid var(--primary-container);
+  border-radius: var(--border-radius-md);
+  padding: 0.3rem 0.5rem;
+  outline: none;
 }

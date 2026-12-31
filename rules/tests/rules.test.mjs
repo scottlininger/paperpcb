@@ -87,8 +87,8 @@ test('a person can delete their own account record', async () => {
   assert.equal((await get(account(pat))).exists(), false);
 });
 
-test('nothing outside accounts is writable', async () => {
+test('nothing outside the branches with rules is writable', async () => {
   const pat = await signedInClient('outside');
-  assert.ok(await refused(set(ref(pat.database, 'boards/' + pat.uid + '/b1'), { name: 'x' })), 'a board, until boards have rules');
+  assert.ok(await refused(set(ref(pat.database, 'shared/' + pat.uid), { name: 'x' })), 'a branch nobody has written rules for');
   assert.ok(await refused(set(ref(pat.database, 'anything'), true)), 'the root');
 });

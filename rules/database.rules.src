@@ -35,6 +35,59 @@
           ".validate": false
         }
       }
+    },
+
+    // The list of a person's saved boards: one small entry each, so the
+    // list never reads a drawing (research/studio/DATA.md "The tree").
+    // Theirs alone.
+    "boards": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "$boardId": {
+          ".validate": "$boardId.matches(/^[0-9a-z]{14}$/) && newData.hasChildren(['createdAt', 'name', 'updatedAt', 'version'])",
+
+          "name": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+          },
+          // When the board was first saved, by the server's clock. It
+          // never changes afterwards.
+          "createdAt": {
+            ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() : newData.val() === now)"
+          },
+          // When it was last saved: now, whenever it is written.
+          "updatedAt": {
+            ".validate": "newData.isNumber() && newData.val() === now"
+          },
+          // When its thumbnail was last stored (thumbnails/{uid}/{boardId}
+          // in Storage). Absent when it has none.
+          "thumbnail": {
+            ".validate": "newData.isNumber() && newData.val() === now"
+          },
+          // The version of the records' format.
+          "version": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 1000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+
+    // A board's drawing: one record per top-level object, its JSON as a
+    // string, under the object's id. Only under a board that is in the
+    // person's list.
+    "boardObjects": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "$boardId": {
+          "$objectId": {
+            ".validate": "$objectId.matches(/^[0-9a-z]{14}$/) && newData.isString() && newData.val().length <= 1000000 && newData.parent().parent().parent().parent().child('boards').child($uid).child($boardId).exists()"
+          }
+        }
+      }
     }
   }
 }

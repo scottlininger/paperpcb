@@ -20,6 +20,9 @@ content/studio/
     ├── emulator.mjs, firebaseapp.mjs, Auth.mjs, GoogleIdentity.mjs, signinflow.mjs,
     │   SignInPanel.mjs, AccountButton.mjs
     │                     Accounts (SECURITY.md "Accounts").
+    ├── Store.mjs, storeKeys.mjs, Boards.mjs, ImageStore.mjs, imagerefs.mjs, boarddiff.mjs,
+    │   BoardSaver.mjs, BoardList.mjs, thumbnail.mjs, missingimage.mjs
+    │                     Saved boards (DATA.md).
     ├── text.mjs          Checks for strings from a file: icon names, image addresses.
     ├── documentcheck.mjs What an opened file or a pasted payload may contain (SECURITY.md).
     ├── menus.mjs         The menus, as data: File, Edit, View, Insert, Help.
@@ -184,17 +187,17 @@ Fabric draws objects in the order of its list. Each object has a layer (`data.la
 
 ## The file
 
-File ▸ Save downloads `{name}.paperpcb.json`, and File ▸ Open reads one back:
+File ▸ Download a File downloads `{name}.paperpcb.json`, and File ▸ Open a File reads one back. (File ▸ Save and Open are the person's saved boards, DATA.md; with no account to save to, they are the file too.)
 
 ```js
-{ format: 'paperpcb', version: 2, unit: 'mm', objects: [ /* each canvas object, with its data */ ] }
+{ format: 'paperpcb', version: 1, unit: 'mm', objects: [ /* each canvas object, with its data */ ] }
 ```
 
 A file is checked before it is loaded, and one that holds anything the editor would not have written is refused, leaving the open board as it was (SECURITY.md "Opened files").
 
-The file is self-contained. A placed part carries its whole definition with its image embedded as a data URL, and a pasted image keeps its bitmap the same way, so a file opens with no library. Opening a file starts a clean undo history. Version 2 is when traces became pin-to-pin: an older file opens, and its traces are dropped.
+The file is self-contained. A placed part carries its whole definition with its image embedded as a data URL, and a pasted image keeps its bitmap the same way, so a file opens with no library. Opening a file starts a clean undo history, as a local drawing that is not saved to the account until Save. There is one version, 1, and a file of any other is refused: no older format is read. Every top-level object carries its id (`data.oid`, DATA.md "Ids"), and a trace names the two pins it joins; a trace whose pins aren't both in the file is dropped.
 
 ## What works, and what is only drawn
 
-* **Works**: the Select, Box, Pin and Text tools, undo and redo; group and ungroup; copy, cut and paste; the parts library, with drag onto the canvas, the Inspector's parameters, Convert to Component and Import KiCad; smart traces; pasting a PNG or JPEG from the system clipboard (sized at 300 DPI); the grid and its snap; zoom by wheel, pinch and Ctrl +, - and 0; Settings (grid snap, units, Reset View); save to and open from a file.
-* **Only drawn**: Share, Export and the account avatar in the header; the Grid Visibility toggle; the sidebar's view toggles. The Text tool drops a text but doesn't start editing it.
+* **Works**: the Select, Box, Pin and Text tools, undo and redo; group and ungroup; copy, cut and paste; the parts library, with drag onto the canvas, the Inspector's parameters, Convert to Component and Import KiCad; smart traces; pasting a PNG or JPEG from the system clipboard (sized at 300 DPI); the grid and its snap; zoom by wheel, pinch and Ctrl +, - and 0; Settings (grid snap, units, Reset View); save to and open from a file; accounts, saved boards with autosave, and My boards.
+* **Only drawn**: Share and Export in the header; the Grid Visibility toggle; the sidebar's view toggles. The Text tool drops a text but doesn't start editing it.

@@ -10,8 +10,8 @@
     "watch": "node scripts/watch.mjs",
     "dev": "node scripts/watch.mjs --serve",
     "test": "node --test scripts/tests/*.test.mjs",
-    "emulators": "node rules/build.mjs && firebase emulators:start --only auth,database",
-    "test:emulator": "node rules/build.mjs && firebase emulators:exec --only auth,database \"node --test --test-concurrency=1 --test-force-exit --test-timeout=60000 rules/tests/*.test.mjs\""
+    "emulators": "node rules/build.mjs && firebase emulators:start --only auth,database,storage",
+    "test:emulator": "node rules/build.mjs && firebase emulators:exec --only auth,database,storage \"node --test --test-concurrency=1 --test-force-exit --test-timeout=60000 rules/tests/*.test.mjs\""
   },
   "dependencies": {
     "ejs": "^7.0.2",

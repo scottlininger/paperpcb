@@ -9,13 +9,19 @@
     "ui": {
       "enabled": false
     },
-    "singleProjectMode": true
+    "singleProjectMode": true,
+    "storage": {
+      "port": 9299
+    }
   },
   "database": {
     "rules": "database.rules.json",
     "predeploy": [
       "node \"$PROJECT_DIR/rules/build.mjs\" --check"
     ]
+  },
+  "storage": {
+    "rules": "storage.rules"
   },
   "hosting": {
     "public": "www",
@@ -67,6 +73,12 @@
             "value": "application/manifest+json"
           }
         ]
+      }
+    ],
+    "rewrites": [
+      {
+        "regex": "^/studio/[0-9a-z]{14}$",
+        "destination": "/studio/index.html"
       }
     ]
   }

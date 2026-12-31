@@ -56,7 +56,7 @@ export default class Pin extends Entity {
   // The serialized `data.id` is PRESERVED, so bonds survive save/load. Paste
   // de-duplicates identity at the payload level instead (Clipboard remaps
   // every pasted pin id to a fresh value before enliven), so two visual
-  // pins never share an id. A legacy shape without an id gets one assigned.
+  // pins never share an id. A shape that arrives without an id gets one.
   static adopt(shape, site) {
     const inst = Object.create(Pin.prototype);
     inst.site = site;

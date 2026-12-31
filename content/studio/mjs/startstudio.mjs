@@ -14,16 +14,19 @@ document.title = APP_NAME;
 // in the config, or the local emulators. Studio works either way
 // (research/studio/SECURITY.md "Accounts").
 let auth = null;
+let store = null;
 if (hasFirebase(FIREBASE_CONFIG)) {
   try {
-    const {default: Auth} = await import('./Auth.mjs');
+    const [{default: Auth}, {default: Store}] = await Promise.all([import('./Auth.mjs'), import('./Store.mjs')]);
     auth = new Auth({config: FIREBASE_CONFIG});
+    store = new Store({config: FIREBASE_CONFIG});
   } catch (e) {
+    auth = null;
     console.warn('[studio] accounts are unavailable', e);
   }
 }
 
-const site = new EditorSite({auth});
+const site = new EditorSite({auth, store});
 // Handy in the console. The tests have their own entry module
 // (tests/starttests.mjs).
 window.site = site;
