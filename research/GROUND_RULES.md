@@ -7,6 +7,7 @@ How work on PaperPCB is planned and done. Claude Code follows these too (`CLAUDE
 * [PLAN.md](PLAN.md): the current phases only, with checkboxes, and what was decided for them. Nothing finished, nothing far off.
 * [BACKLOG.md](BACKLOG.md): everything not started yet.
 * [VOCAB.md](VOCAB.md): what each word means (board, source file, layer, flavor…). A new notion gets its word here before it reaches code or docs.
+* [design/](design/): source artwork (PSDs). Never served.
 * The as-built docs: `STRUCTURE.md` for the site and its build, and `studio/` for Studio. They describe the code as it is now, with no history: git keeps that. Each is written by the phase that builds what it describes.
 
 ## How a phase goes
