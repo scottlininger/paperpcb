@@ -1,12 +1,32 @@
 {
   "hosting": {
     "public": "www",
+    "cleanUrls": true,
+    "predeploy": [
+      "npm run build"
+    ],
     "ignore": [
       "firebase.json",
       "**/.*",
       "**/node_modules/**"
     ],
+    "redirects": [
+      {
+        "regex": "^/(?P<page>docs(/.*)?)/$",
+        "destination": "/:page",
+        "type": 301
+      }
+    ],
     "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
+          }
+        ]
+      },
       {
         "source": "**/*.webmanifest",
         "headers": [
@@ -15,16 +35,6 @@
             "value": "application/manifest+json"
           }
         ]
-      }
-    ],
-    "rewrites": [
-      {
-        "source": "/ejs/**",
-        "destination": "/404.html"
-      },
-      {
-        "source": "**",
-        "destination": "/index.html"
       }
     ]
   }

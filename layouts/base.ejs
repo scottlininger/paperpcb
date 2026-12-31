@@ -1,0 +1,47 @@
+<%#
+  Every page: <head>, the header, the page's layout (main), the footer.
+  docs.css and landings.css expect header, main and footer straight inside <body>.
+%><!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#2a3140">
+    <meta name="color-scheme" content="light dark">
+    <title><%= page.title === site.name ? site.name : page.title + ' · ' + site.name %></title>
+    <meta name="description" content="<%= page.description %>">
+    <link rel="canonical" href="<%= site.origin + page.url %>">
+    <meta property="og:site_name" content="<%= site.name %>">
+    <meta property="og:title" content="<%= page.title %>">
+    <meta property="og:description" content="<%= page.description %>">
+    <meta property="og:url" content="<%= site.origin + page.url %>">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="<%= site.origin %>/img/opengraph.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <link rel="icon" href="/img/paperpcb-flat.svg" type="image/svg+xml">
+    <link rel="icon" href="/img/paperpcb-32x32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" sizes="180x180">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="stylesheet" href="/css/pico.base.css">
+    <link rel="stylesheet" href="/css/pico.violet.colors.css">
+    <link rel="stylesheet" href="/css/docs.css">
+    <% if (page.layout === 'landing') { %>
+    <link rel="stylesheet" href="/css/landings.css">
+    <% } %>
+    <link rel="stylesheet" href="/css/site.css">
+    <% for (const href of page.styles) { %>
+    <link rel="stylesheet" href="<%= href %>">
+    <% } %>
+    <script type="module" src="/mjs/site.mjs"></script>
+    <% for (const src of page.scripts) { %>
+    <script type="module" src="<%= src %>"></script>
+    <% } %>
+  </head>
+  <body>
+    <%- include('partials/header') %>
+    <%- main %>
+    <%- include('partials/footer') %>
+  </body>
+</html>

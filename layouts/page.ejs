@@ -1,0 +1,11 @@
+<%# A plain page outside the docs, like the 404: a title and the text. %>
+<main class="container plain-page">
+  <hgroup>
+    <h1><%= page.title %></h1>
+    <%# Pico mutes an hgroup's last child, so the title mustn't be last. %>
+    <p></p>
+  </hgroup>
+  <div role="document">
+    <%- body %>
+  </div>
+</main>

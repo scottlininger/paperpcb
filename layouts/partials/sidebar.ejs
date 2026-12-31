@@ -1,0 +1,42 @@
+<%#
+  The docs' breadcrumb (which opens the menu on a phone) and the sidebar, from
+  nav.mjs, with the current chapter open.
+%>
+<nav aria-label="breadcrumb">
+  <ul>
+    <li>
+      <a href="#documentation-menu" class="secondary" data-menu-open>
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" class="icon-menu" aria-hidden="true">
+          <path d="M4 6l16 0"></path>
+          <path d="M4 12l16 0"></path>
+          <path d="M4 18l16 0"></path>
+        </svg>
+        Docs
+      </a>
+    </li>
+    <li><%= page.chapter.label %></li>
+  </ul>
+</nav>
+<aside id="documentation-menu">
+  <header>
+    <h2>Docs</h2>
+    <a href="#" aria-label="Close" class="secondary" data-menu-close>
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" class="icon-close" aria-hidden="true">
+        <path d="M18 6l-12 12"></path>
+        <path d="M6 6l12 12"></path>
+      </svg>
+    </a>
+  </header>
+  <nav class="is-sticky-above-lg">
+    <% for (const chapter of nav.chapters) { %>
+    <details<% if (chapter === page.chapter) { %> open<% } %>>
+      <summary<% if (chapter === page.chapter) { %> aria-current="true"<% } %>><%= chapter.label %></summary>
+      <ul>
+        <% for (const link of chapter.links) { %>
+        <li><a class="secondary" href="<%= link.path %>"<% if (link.path === page.url) { %> aria-current="page"<% } %>><%= link.label %></a></li>
+        <% } %>
+      </ul>
+    </details>
+    <% } %>
+  </nav>
+</aside>

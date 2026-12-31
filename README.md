@@ -6,21 +6,23 @@ Draw a board in KiCad, EasyEDA or Photoshop, and PaperPCB turns it into files a 
 
 ## What's here
 
-* `www/`: the site, served by Firebase Hosting: the landing page, the docs, and the tools.
-* `www/tools/`: quick proofs of concept, deployed as they are ([README](www/tools/README.md)). `PcbMaker/` reads Gerber zips and PSDs and exports each layer as SVG, PNG, STL or STEP; it's becoming PaperPCB Studio.
+* `content/`: the site: the landing page, the docs (Markdown), and the tools. A short Node script builds it into `www/`, which Firebase Hosting serves.
+* `scripts/`, `layouts/`, `nav.mjs`: the build, its page layouts, and the navigation.
+* `content/tools/`: quick proofs of concept, deployed as they are ([README](content/tools/README.md)). `PcbMaker/` reads Gerber zips and PSDs and exports each layer as SVG, PNG, STL or STEP; it's becoming PaperPCB Studio.
 * `research/`: the plan and the notes on how the project is built, with source artwork in `research/design/`.
 
-It's early: most of the docs are still to be written, and the layout is about to change (`research/PLAN.md`).
+It's early: most of the docs are still to be written. What's next is in `research/PLAN.md`, and how the repo is laid out in `research/STRUCTURE.md`.
 
 ## Running it
 
-With the [Firebase CLI](https://firebase.google.com/docs/cli):
+With Node 20 or later and the [Firebase CLI](https://firebase.google.com/docs/cli):
 
 ```sh
-firebase serve --only hosting
+npm install
+npm run dev
 ```
 
-Then open http://localhost:5000. There's no build step.
+Then open http://localhost:5070. It rebuilds when a file changes; refresh to see it. `npm run build` builds once, and `npm test` runs the build's tests.
 
 ## AI disclosure
 

@@ -14,13 +14,14 @@ How work on PaperPCB is planned and done. Claude Code follows these too (`CLAUDE
 
 * **Grill it first.** Talk it through until the open questions are answered, then write it into PLAN.md as phases with checkboxes.
 * **Pause after each phase for Scott's code review**, unless he waives it. Don't start the next phase until he approves. Tick boxes as work lands.
+* **Leave the local server running for the review** (`npm run dev`, http://localhost:5070), and say that it is. Scott reviews the site in the browser as well as the code. Don't stop it after your own checks; restart it if a change to `firebase.json` needs it.
 * **When a phase is done,** fold its lasting facts into the as-built docs and delete it from PLAN.md. Anything it leaves undone goes to BACKLOG.md.
 * **When code changes how something works,** update its topic doc in the same change, and keep every heading that code comments cite (`research/studio/X.md "Section"`).
 
 ## Done means
 
 * Logic with edge cases has tests, written in the same phase.
-* Every test suite the repo has is green.
+* Every test suite the repo has is green, and `npm run build` passes its own checks.
 * What changed was checked in the browser (chrome-devtools, isolated contexts).
 
 ## Commits and deploys

@@ -4,23 +4,31 @@ The Firebase site at paperpcb.org: open source tools and docs for making circuit
 
 ## Layout
 
-As it is now. PLAN.md's Phase 1 replaces the site with a build (`content/` built into `www/`); update this section in the same change.
+Where everything lives, and how the build reads it, is in `research/STRUCTURE.md`. In short:
 
-* `www/`: what Firebase Hosting serves (`firebase.json`). `index.html` is the one page of a single-page app: `mjs/` routes every path with Navigo and renders `ejs/` templates in the browser through `mjs/util/pour.mjs`. `css/` is Pico with `docs.css` and `landings.css`; `img/`, `fonts/`.
-* `www/mjs/nav.mjs`: the docs' chapters and links. Most links have no page yet.
-* `www/tools/`: Scott's quick proofs of concept, one folder each, deployed with the site (`www/tools/README.md`). They aren't held to the rules below: don't tidy them unless asked, and nothing outside the folder imports from it. `PcbMaker/` is the one Studio grows from: Gerber zips and PSDs in; per-layer SVG, PNG, STL and STEP out.
-* `research/`: the plan, the backlog, the ground rules, the vocabulary, and the as-built docs as phases write them. `research/design/` holds source artwork (PSDs). Never served.
+* `content/`: the site, mirrored: where a file sits is its URL. `.md` and `.ejs` files (and `.html` with front matter) are pages; everything else is copied as is.
+* `www/`: the build's output, which Firebase Hosting serves. Generated and gitignored: never edit it by hand, and neither `node_modules/`.
+* `scripts/`: the build (`build.mjs`) and its tests. `layouts/`: the EJS layouts and partials every page is rendered into.
+* `nav.mjs`: the header's links and the docs' chapters. The build fails when it and `content/docs/` disagree. A page that isn't written yet is a `draft: true` page that says "coming soon".
+* `content/tools/`: Scott's quick proofs of concept, one folder each, deployed with the site (`content/tools/README.md`). The build copies the folder untouched. They aren't held to the rules below: don't tidy them unless asked, and nothing outside the folder imports from it. `PcbMaker/` is the one Studio grows from: Gerber zips and PSDs in; per-layer SVG, PNG, STL and STEP out.
+* `research/`: the plan, the backlog, the ground rules, the vocabulary, and the as-built docs. `research/design/` holds source artwork (PSDs). Never served.
+
+## Commands
+
+* `npm run build`: builds `content/` into `www/`, and fails on a broken link, a missing image, or a docs page and `nav.mjs` that disagree.
+* `npm run dev`: rebuilds on every change and serves `www/` with `firebase serve` at http://localhost:5070. `npm run watch` only rebuilds.
+* `npm test`: the build's tests (`node --test`).
 
 ## Process
 
-* Follow `research/GROUND_RULES.md`: grill a phase, write it into `research/PLAN.md` with checkboxes, and **stop after each phase for Scott's code review** unless he waives it. When a phase is done, fold its lasting facts into the as-built docs and delete it from `PLAN.md`; anything left undone goes to `research/BACKLOG.md`. The docs hold no history: git does.
+* Follow `research/GROUND_RULES.md`: grill a phase, write it into `research/PLAN.md` with checkboxes, and **stop after each phase for Scott's code review** unless he waives it, leaving `npm run dev` running so he can review the site in the browser too. When a phase is done, fold its lasting facts into the as-built docs and delete it from `PLAN.md`; anything left undone goes to `research/BACKLOG.md`. The docs hold no history: git does.
 * Never commit or push unless Scott asks for that commit in so many words; nothing else (a finished phase, a release, a doc that says "commit") is a reason to. Until he asks, leave every change unstaged: no `git add`, `git mv` or `git rm`.
 * Deploy only on an explicit OK, and always name the target (`firebase deploy --only hosting`, `--only database`, `--only storage`). Never a bare `firebase deploy`. The Firebase project is `paperpcb`.
 * When the code changes how something works, update its topic doc in `research/` in the same change, and keep every heading that code comments cite (`research/studio/X.md "Section"`).
 
 ## Code style
 
-For Studio and anything new, but not `tools/`. The site's old single-page shell doesn't follow these, and goes in Phase 1.
+For Studio and anything new in the browser, but not `tools/`. The build's scripts are plain JS with JSDoc `/** ... */` above each function.
 
 * Plain ES6 classes, one class per `.mjs` file. No build step for development: the browser loads the source modules. Classes are `PascalCase.mjs`, other modules lowercase. **Two file names must never differ only by case** (`Shell.mjs` vs `shell.mjs`): the Mac filesystem treats them as one file and silently overwrites. Check `ls` before creating a class file.
 * Importing a class file has no side effects. Each HTML page has a tiny entry module that creates the page's class and starts it, and it cannot share its class's name. Views are classes too: `new View({element, app, window})`, `start()`, `stop()`.
@@ -39,15 +47,15 @@ For Studio and anything new, but not `tools/`. The site's old single-page shell 
 * **CSS class names are lowercase with dashes between words**: `layer-list`, `drop-zone`. Not `layerlist`, not `layerList`.
 * Element ids are camelCase (`boardName`, `btnSave`).
 * CSS custom properties for any colour or size that repeats.
-* The site's pages are Pico. Studio is Shoelace for menus, dialogs and form controls, with plain HTML and CSS around them, and no Pico.
+* The site's pages are Pico, with our own additions in `content/css/site.css`. Studio is Shoelace for menus, dialogs and form controls, with plain HTML and CSS around them, and no Pico.
 
 ## Testing
 
 * **Browser testing and checks use the chrome-devtools MCP (`mcp__chrome-devtools__*`), never claude-in-chrome.** The regular Chrome profile reuses its cache and shows stale modules as failures; a chrome-devtools page in an `isolatedContext` starts with an empty cache, and reloads there take `ignoreCache`.
-* **Serve locally with `firebase serve --only hosting`**, never a plain static server: it applies `firebase.json`'s rewrites and headers, as the live site does. The one exception is a folder `firebase.json` leaves out of hosting, served with `python3 -m http.server`.
+* **Serve locally with `firebase serve --only hosting`**, never a plain static server and not `firebase emulators:start`: it applies `firebase.json`'s clean URLs, redirects and headers, as the live site does. `npm run dev` runs it on port 5070 beside the watcher; on its own it needs a build first (`npm run build && firebase serve --only hosting --port 5070`). It reads `firebase.json` only when it starts.
 * Logic with edge cases gets tests in the same phase it is written. Tests never load Firebase: they use mocks.
 * **Keep the chrome-devtools windows few.** Reuse one working page with `navigate_page` instead of opening another per check. Before handing work back, `list_pages` and close every page Claude opened that isn't still needed. Never close pages Scott opened, and never the last page.
-* There are no tests yet. The phase that adds a suite says here how to run it.
+* `npm test` runs the build's tests. A change to `scripts/` gets a test there. Studio's suite comes with Studio.
 
 ## Data
 

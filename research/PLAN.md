@@ -6,29 +6,14 @@ How it's run: [GROUND_RULES.md](GROUND_RULES.md). What's waiting: [BACKLOG.md](B
 
 ## Where it stands
 
-Audited 2026-12-31.
-
-* **The site** is a single-page app: Navigo routes every path to `www/index.html`, which fetches `.ejs` files and renders them in the browser through `www/mjs/util/pour.mjs` (a bundled EJS 3.1.9). No page has content until JavaScript has run. About 900 lines of shell.
-* **The docs**: `nav.mjs` lists 44 links; three pages are written (`docs.ejs`, `docs/getting-started/what-you-need.ejs`, `docs/about.ejs`). `home.ejs` holds real copy, and a leftover Pico form demo in its hero.
-* **The CSS** is Pico with `docs.css` and `landings.css`.
-* **PcbMaker** (`www/tools/PcbMaker/`, about 2,250 lines) is the product so far: Gerber zips and PSDs in; per-layer SVG, PNG, STL and STEP out. `parseGerber.js`, `parsePsd.js`, `svgUtils.js`, `export3d.js` and `dropHandler.js` are worth keeping. `pcb-maker.js` (895 lines) is module-level state, a UI built with `innerHTML`, and about 230 lines that draw into SketchUp.
-* **Not there yet**: board flavors, the printable PDF, the combined cut SVG; `/studio`, which the home page links to; any tests; any build.
+* **The site** is static HTML, built from `content/` into `www/` by a short Node script (`research/STRUCTURE.md`). Two docs pages are written; the other 41 in the nav are drafts.
+* **PcbMaker** (`content/tools/PcbMaker/`, about 2,250 lines) is the product so far: Gerber zips and PSDs in; per-layer SVG, PNG, STL and STEP out. `parseGerber.js`, `parsePsd.js`, `svgUtils.js`, `export3d.js` and `dropHandler.js` are worth keeping. `pcb-maker.js` (895 lines) is module-level state, a UI built with `innerHTML`, and about 230 lines that draw into SketchUp. Its esm.sh imports of `replicad` and `polygon-clipping` are unpinned.
+* **Not there yet**: board flavors, the printable PDF, the combined cut SVG; `/studio`; any tests of the parsers.
 * **Firebase**: Hosting only, project `paperpcb`. paperpcb.org serves a deploy from 2026-02-08, older than the docs site.
-* **To tidy**: unpinned esm.sh imports (`navigo`, `replicad`, `polygon-clipping`).
 
 ## Decided
 
 Grilled 2026-12-31.
-
-### The site
-
-* **A short Node build**: `scripts/` (with `node --test` tests) renders Markdown and EJS through `layouts/` ahead of time; four dependencies (`ejs`, `marked`, `highlight.js`, `yaml`). EJS stays, but only in the build.
-* **`content/` is the source and mirrors the site; `www/` is generated** and gitignored. Today's `www/` becomes `content/`.
-* **Docs are Markdown.** `index.ejs` (the landing page) stays EJS.
-* **Runtime rendering goes**: `pour.mjs`, `route.mjs`, `parseHash.mjs`, the page classes, Navigo.
-* **The whole nav stays**, as Scott's work list. Every link without a page gets a `draft: true` page with a short "coming soon" message.
-* **Noindex until a launch Scott calls**: an `X-Robots-Tag` header on every path and a `robots.txt` that disallows everything. Deploys on Scott's "deploy" are still fine.
-* **Colors stay violet** (`pico.violet.colors.css`).
 
 ### Studio
 
@@ -54,27 +39,6 @@ Grilled 2026-12-31.
   Storage: `boards/{uid}/{boardId}/{filename}` for the source files and the thumbnail.
 * **A person reads and writes only under their own uid.** Boards are private; sharing by link comes later.
 * **No size or count caps in the early phases.** They come before launch.
-
-## Phase 1: the site build
-
-The build. The site is static HTML with its navigation in each page's source.
-
-- [ ] Move `www/` to `content/` (a plain `mv`: nothing is staged); `www/` gitignored, and marked for Dropbox to skip (`xattr -w com.dropbox.ignored 1 www node_modules`)
-- [ ] `package.json`, `scripts/` and their tests, `layouts/`; `SITE` in `build.mjs` is PaperPCB's
-- [ ] `nav.mjs` to the repo root, as `header`, `chapters` and `elsewhere`, with every link under `/docs` so the nav check covers it; fix "layer naming" (a space in its path)
-- [ ] `header.ejs`, `footer.ejs` and the sidebar: PaperPCB's logo, links and footer, as partials
-- [ ] CSS: `site.css` for our own additions, `docs.css` and `landings.css` fixed to match, with `pico.violet.colors.css`; drop `studio.css` if nothing uses it
-- [ ] `content/index.ejs` from `home.ejs`; the hero's Pico form demo becomes an image slot
-- [ ] The three written pages become Markdown: `docs/index.md`, `docs/getting-started/what-you-need.md`, `docs/about.md`
-- [ ] A `draft: true` "coming soon" page for every other nav link
-- [ ] `content/404.md`
-- [ ] The build copies `content/tools/` as it is: nothing in it is a page, its `README.md` included, and its links aren't checked
-- [ ] Delete `content/ejs/`, `content/mjs/` (all but the new `site.mjs`) and the old `index.html`
-- [ ] `firebase.json`: `cleanUrls`, no trailing slashes, the predeploy build, the noindex header, no catch-all rewrite; the hosting emulator on its own port
-- [ ] `robots.txt` that disallows everything
-- [ ] `research/STRUCTURE.md`: where everything lives and how the build reads it
-- [ ] `npm run build` and `npm test` pass; every page looked at in the browser, on a phone width too
-- [ ] **Scott's review**
 
 ## Phase 2: Studio, at PcbMaker's level
 

@@ -4,7 +4,7 @@
 .firebase/
 /firebase-*.zip
 
-# npm's packages.
+# Generated: npm's packages and the built site.
 node_modules/
 
 # Local settings that must not be shared.
@@ -13,3 +13,4 @@ CLAUDE.local.md
 .claude/settings.local.json
 
 .DS_Store
+www/

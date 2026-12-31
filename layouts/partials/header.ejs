@@ -1,0 +1,32 @@
+<%# The bar across the top: the logo, nav.mjs's header links, and the icons. %>
+<header class="is-fixed-above-lg">
+  <div class="container">
+    <a aria-label="PaperPCB home" href="/" class="pcb-title-link">
+      <img src="/img/paperpcb.svg" width="40" height="40" alt="">PaperPCB
+    </a>
+    <nav>
+      <ul>
+        <% for (const link of nav.header) { %>
+        <li class="hide-before-sm"><a class="contrast" href="<%= link.path %>"<% if (page.section === link.path) { %> aria-current="page"<% } %>><%= link.label %></a></li>
+        <% } %>
+      </ul>
+      <ul class="icons">
+        <li>
+          <a rel="noopener noreferrer" class="contrast" aria-label="GitHub" title="GitHub" href="<%= nav.elsewhere.github %>" target="_blank">
+            <img src="/img/github.svg" width="20" height="20" alt="GitHub">
+          </a>
+        </li>
+        <li>
+          <a rel="noopener noreferrer" class="contrast" aria-label="YouTube" title="YouTube" href="<%= nav.elsewhere.youtube %>" target="_blank">
+            <img src="/img/youtube.svg" width="26" height="26" alt="YouTube">
+          </a>
+        </li>
+        <li>
+          <a rel="noopener noreferrer" class="contrast" aria-label="Discord" title="Discord" href="<%= nav.elsewhere.discord %>" target="_blank">
+            <img src="/img/discord.svg" width="24" height="24" alt="Discord">
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,45 @@
+<%# The footer: the logo, a column for each chapter nav.mjs marks for it, and the fine print. %>
+<footer>
+  <div class="container">
+    <section>
+      <img src="/img/paperpcb.svg" width="60" height="60" alt="">
+      <nav class="links">
+        <% for (const chapter of nav.chapters.filter((chapter) => chapter.footer)) { %>
+        <ul>
+          <li><strong><%= chapter.label %></strong></li>
+          <% for (const link of chapter.links) { %>
+          <li><a class="secondary" href="<%= link.path %>"><%= link.label %></a></li>
+          <% } %>
+        </ul>
+        <% } %>
+      </nav>
+      <p class="build-info">
+        A "nights and weekends" project created by <a rel="noopener noreferrer" class="secondary" href="<%= nav.elsewhere.author %>" target="_blank">Scott Lininger</a>
+        with the help of <a class="secondary" href="/docs/community/about#huge-thanks">lots of great tools</a>.
+      </p>
+      <ul class="resources">
+        <li>
+          <a rel="noopener noreferrer" class="contrast" title="GitHub" href="<%= nav.elsewhere.github %>" target="_blank">
+            <img src="/img/github.svg" width="24" height="24" alt="GitHub">
+          </a>
+        </li>
+        <li>
+          <a rel="noopener noreferrer" class="contrast" title="YouTube" href="<%= nav.elsewhere.youtube %>" target="_blank">
+            <img src="/img/youtube.svg" width="26" height="26" alt="YouTube">
+          </a>
+        </li>
+        <li>
+          <a rel="noopener noreferrer" class="contrast" title="Discord" href="<%= nav.elsewhere.discord %>" target="_blank">
+            <img src="/img/discord.svg" width="24" height="24" alt="Discord">
+          </a>
+        </li>
+      </ul>
+    </section>
+    <section>
+      <p>
+        Completely free under the <a rel="noopener noreferrer" class="secondary" href="<%= nav.elsewhere.github %>/blob/main/LICENSE" target="_blank">MIT License</a>.
+        © <%= site.year %> Scott Lininger.
+      </p>
+    </section>
+  </div>
+</footer>

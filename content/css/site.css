@@ -1,0 +1,149 @@
+/**
+ * PaperPCB's own styles, on top of Pico, docs.css and landings.css: the
+ * header's logo, images and image slots, previous/next, the plain and app
+ * page layouts, and code colors.
+ */
+
+/* The logo and name in the header. */
+.pcb-title-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  color: var(--pico-h1-color);
+  font-size: 35px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .nowrap {
+    white-space: normal;
+  }
+}
+
+/* The landing page's feature icons. */
+.home-benefits article img {
+  width: 32px;
+  margin-bottom: 12px;
+}
+
+/* Where the landing page's picture will go. */
+body > main.homepage > .hero > .demo article.hero-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--pico-muted-color);
+}
+body > main.homepage > .hero > .demo article.hero-slot p {
+  margin: 0;
+}
+
+/* Images in the docs: full width at most, softly framed. */
+[role=document] img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-block: var(--pico-spacing);
+  border-radius: var(--pico-border-radius);
+}
+[role=document] img + em,
+[role=document] p > img + em {
+  display: block;
+  margin-top: calc(var(--pico-spacing) * -0.5);
+  color: var(--pico-muted-color);
+  font-size: 0.875em;
+}
+/* Room under a captioned image before the text carries on. */
+[role=document] p:has(> img + em) {
+  margin-bottom: calc(var(--pico-typography-spacing-vertical) * 2);
+}
+
+/* A note in the docs where a picture or video is still to come. */
+[role=document] pre.image-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  white-space: normal;
+  text-align: center;
+}
+
+/* Previous and next, at the foot of a docs page. */
+.prev-next {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--pico-spacing);
+  margin-top: calc(var(--pico-spacing) * 3);
+  padding-top: var(--pico-spacing);
+  border-top: 1px solid var(--pico-muted-border-color);
+}
+.prev-next a {
+  text-decoration: none;
+}
+.prev-next .next {
+  margin-left: auto;
+  text-align: right;
+}
+
+/* An app page and a plain page: room to breathe under the fixed header. */
+body > main.app-page,
+body > main.plain-page {
+  padding-block: calc(var(--pico-spacing) * 2);
+}
+
+/* Code, highlighted by highlight.js at build time. */
+pre code.hljs {
+  display: block;
+  overflow-x: auto;
+}
+.hljs-comment,
+.hljs-quote { color: #e6d58a; font-style: italic; }
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-built_in,
+.hljs-meta .hljs-keyword { color: var(--pico-primary); }
+.hljs-string,
+.hljs-attr,
+.hljs-template-tag,
+.hljs-addition { color: #8fbf7f; }
+.hljs-number,
+.hljs-literal,
+.hljs-symbol { color: #e0b060; }
+.hljs-title,
+.hljs-title.function_,
+.hljs-section { color: #7fb4e0; }
+.hljs-tag,
+.hljs-name { color: var(--pico-primary); }
+.hljs-attribute,
+.hljs-variable,
+.hljs-params { color: inherit; }
+[data-theme=light] .hljs-comment,
+[data-theme=light] .hljs-quote { color: #7a6400; }
+[data-theme=light] .hljs-string,
+[data-theme=light] .hljs-attr { color: #3d7a2c; }
+[data-theme=light] .hljs-number,
+[data-theme=light] .hljs-literal { color: #9a6200; }
+[data-theme=light] .hljs-title,
+[data-theme=light] .hljs-title.function_ { color: #1d59a0; }
+
+/**
+ * Pages crossfade into each other: a 450ms fade, slower than the browser's
+ * 250ms default so it reads as a fade. Same-site navigations only; browsers
+ * without cross-document view transitions just change page as before.
+ */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 450ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}

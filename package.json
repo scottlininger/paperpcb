@@ -1,0 +1,20 @@
+{
+  "name": "paperpcb",
+  "private": true,
+  "description": "paperpcb.org: the PaperPCB site, its docs and Studio",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/watch.mjs",
+    "dev": "node scripts/watch.mjs --serve",
+    "test": "node --test scripts/tests/*.test.mjs"
+  },
+  "dependencies": {
+    "ejs": "^7.0.2",
+    "highlight.js": "^11.12.0",
+    "marked": "^18.4.0",
+    "yaml": "^2.9.1"
+  }
+}
