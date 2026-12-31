@@ -14,3 +14,6 @@ CLAUDE.local.md
 
 .DS_Store
 www/
+
+# The parts search built from KiCad's footprint library (scripts/kicad/build.mjs).
+content/studio/kicad/
