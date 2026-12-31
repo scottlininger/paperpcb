@@ -505,7 +505,7 @@ sl-input.pcb-search-input::part(prefix) {
 
 /* Nav-only category tab bar sitting above the search box, so it reads
    as "search within the active category". No panels — the single
-   #pcb-components section below stays the scroll container. */
+   #componentList section below stays the scroll container. */
 .pcb-component-tabs {
   flex-shrink: 0;
   margin-bottom: 0.5rem;
@@ -590,13 +590,21 @@ sl-input.pcb-search-input::part(prefix) {
 /* Floating ghost shown while dragging a sidebar component before the
    cursor enters the canvas. Wraps a .pcb-component-preview clone so the
    chip reads as a 1:1 lift of the sidebar icon. Position is set in JS
-   via left/top in client coords; the transform centers it on the cursor. */
+   as --pcb-ghost-x and --pcb-ghost-y, in client coords; the transform
+   centers it on the cursor. */
 .pcb-drag-ghost {
   position: fixed;
   pointer-events: none;
   z-index: 9999;
   transform: translate(-50%, -50%);
   transition: opacity 0.12s ease-out;
+  left: var(--pcb-ghost-x, 0);
+  top: var(--pcb-ghost-y, 0);
+}
+
+/* Over the canvas the real part is the preview, so the chip fades out. */
+.pcb-drag-ghost.over-canvas {
+  opacity: 0;
 }
 
 /* Floating right-click context menu host. Positioned in client coords by
@@ -606,6 +614,39 @@ sl-input.pcb-search-input::part(prefix) {
   position: fixed;
   z-index: 200;
   min-width: 180px;
+  left: var(--pcb-menu-x, 0);
+  top: var(--pcb-menu-y, 0);
+}
+
+.pcb-context-menu-floating[hidden] {
+  display: none;
+}
+
+/* A dropdown menu in the menu bar. */
+.pcb-menu {
+  min-width: 220px;
+}
+
+/* A Shoelace tag put in the page only so its component loads during boot. */
+.pcb-preload {
+  display: none !important;
+}
+
+/* Fabric wraps the canvas in this div and gives it its own position. It
+   fills the stage so the dot grid behind it shows through. */
+.pcb-canvas-stage .canvas-container {
+  position: absolute !important;
+  inset: 0;
+  background: transparent;
+}
+
+/* The pan affordance: Space held, then dragging. */
+.pcb-canvas[data-cursor="grab"] {
+  cursor: grab;
+}
+
+.pcb-canvas[data-cursor="grabbing"] {
+  cursor: grabbing;
 }
 
 /* Shoelace menu styling overrides */
@@ -862,3 +903,36 @@ sl-menu sl-divider {
   line-height: 1.2;
 }
 
+
+/* The boot overlay: index.html's only markup, shown until the fonts and the
+   Shoelace components are ready (EditorSite._hideBootOverlay). */
+html {
+  background-color: var(--surface);
+}
+
+.pcb-boot-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.25s ease-out;
+}
+
+.pcb-boot-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pcb-boot-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(178, 144, 217, 0.15);
+  border-top-color: var(--primary-container);
+  animation: pcb-boot-spin 0.9s linear infinite;
+}
+
+@keyframes pcb-boot-spin { to { transform: rotate(360deg); } }

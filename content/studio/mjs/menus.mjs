@@ -2,6 +2,8 @@
 // dropdowns at init. Items may declare `action: (site) => void` — if omitted,
 // the menu item logs to the console. Use `{ separator: true }` for dividers.
 
+import { PRODUCT_NAME, DOCS_URL, DISCORD_URL } from './config.mjs';
+
 const menus = {
   File: {
     label: 'File',
@@ -156,7 +158,7 @@ const menus = {
     items: {
       Documentation: {
         label: 'Documentation', icon: 'description',
-        url: '/docs',
+        url: DOCS_URL,
       },
       Shortcuts: {
         label: 'Keyboard Shortcuts', icon: 'keyboard',
@@ -166,11 +168,11 @@ const menus = {
         // Discord has no Material Symbols glyph — fall back to the Bootstrap
         // Icons set for this one item so the actual Discord logo shows.
         label: 'Discord Forum', icon: 'discord', iconLibrary: 'bootstrap',
-        url: 'https://discord.gg/jXWFuZHdEQ',
+        url: DISCORD_URL,
       },
       sep1: { separator: true },
       About: {
-        label: 'About PaperPCB', icon: 'info',
+        label: `About ${PRODUCT_NAME}`, icon: 'info',
         action: (site) => site.openAboutModal(),
       },
     },

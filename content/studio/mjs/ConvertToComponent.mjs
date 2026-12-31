@@ -247,9 +247,9 @@ export default class ConvertWizard {
       this._modal.setContent(this._buildContent());
       this._wire();
     }
-    this._form().querySelector('#cc-name').value = 'My Component';
-    this._form().querySelector('#cc-category').value = 'custom';
-    this._form().querySelector('#cc-rotation').value = '90';
+    this._form().querySelector('#ccName').value = 'My Component';
+    this._form().querySelector('#ccCategory').value = 'custom';
+    this._form().querySelector('#ccRotation').value = '90';
     this._modal.open();
   }
 
@@ -262,15 +262,15 @@ export default class ConvertWizard {
       <div class="pcb-param-grid">
         <label class="pcb-param-label">Name</label>
         <div class="pcb-param-control">
-          <sl-input id="cc-name" size="small" value="My Component"></sl-input>
+          <sl-input id="ccName" size="small" value="My Component"></sl-input>
         </div>
         <label class="pcb-param-label">Category</label>
         <div class="pcb-param-control">
-          <sl-input id="cc-category" size="small" value="custom"></sl-input>
+          <sl-input id="ccCategory" size="small" value="custom"></sl-input>
         </div>
         <label class="pcb-param-label">Rotation</label>
         <div class="pcb-param-control">
-          <sl-select id="cc-rotation" size="small" value="90" hoist>
+          <sl-select id="ccRotation" size="small" value="90" hoist>
             <sl-option value="0">No rotation allowed</sl-option>
             <sl-option value="90">Snap to 90 degrees</sl-option>
             <sl-option value="45">Snap to 45 degrees</sl-option>
@@ -279,20 +279,20 @@ export default class ConvertWizard {
         </div>
       </div>
       <div class="pcb-convert-actions">
-        <sl-button id="cc-cancel" size="small">Cancel</sl-button>
-        <sl-button id="cc-go" size="small" variant="primary">Convert</sl-button>
+        <sl-button id="btnConvertCancel" size="small">Cancel</sl-button>
+        <sl-button id="btnConvert" size="small" variant="primary">Convert</sl-button>
       </div>`;
     return root;
   }
 
   _wire() {
     const root = this._modal._dialog;
-    root.querySelector('#cc-cancel').addEventListener('click',
+    root.querySelector('#btnConvertCancel').addEventListener('click',
       () => this._modal.close());
-    root.querySelector('#cc-go').addEventListener('click', async () => {
-      const name = root.querySelector('#cc-name').value.trim() || 'My Component';
-      const category = root.querySelector('#cc-category').value.trim() || 'custom';
-      const rsel = root.querySelector('#cc-rotation').value;
+    root.querySelector('#btnConvert').addEventListener('click', async () => {
+      const name = root.querySelector('#ccName').value.trim() || 'My Component';
+      const category = root.querySelector('#ccCategory').value.trim() || 'custom';
+      const rsel = root.querySelector('#ccRotation').value;
       const rotationSnap = rsel === 'free' ? undefined : Number(rsel);
       this._modal.close();
       try {

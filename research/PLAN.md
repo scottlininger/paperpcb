@@ -7,7 +7,7 @@ How it's run: [GROUND_RULES.md](GROUND_RULES.md). What's waiting: [BACKLOG.md](B
 ## Where it stands
 
 * **The site** is static HTML, built from `content/` into `www/` by a short Node script (`research/STRUCTURE.md`). Two docs pages are written; the other 41 in the nav are drafts.
-* **Studio** (`content/studio/`, about 6,400 lines with 143 QUnit tests) is a 2D board editor on Fabric and Shoelace, served at `/studio/`. It places parts, pins and pin-to-pin traces, has undo, a parts library, KiCad footprint import, and saves a `.paperpcb.json` file to disk (`research/studio/`). It has no export, no sign-in and no cloud saving, and isn't yet in line with `CLAUDE.md`'s code style.
+* **Studio** (`content/studio/`, about 6,700 lines with 159 QUnit tests) is a 2D board editor on Fabric and Shoelace, served at `/studio/`. It places parts, pins and pin-to-pin traces, has undo, a parts library, KiCad footprint import, and saves a `.paperpcb.json` file to disk (`research/studio/`). It has no export, no sign-in and no cloud saving.
 * **PcbMaker** (`content/tools/PcbMaker/`, about 2,250 lines) converts finished designs: Gerber zips and PSDs in; per-layer SVG, PNG, STL and STEP out. `parseGerber.js`, `parsePsd.js`, `svgUtils.js` and `export3d.js` are what Studio's import and export will be built from. Its esm.sh imports of `replicad` and `polygon-clipping` are unpinned.
 * **Not there yet**: export and import in Studio; board flavors, the printable sheet, the combined cut SVG.
 * **Firebase**: Hosting only, project `paperpcb`. paperpcb.org serves a deploy from 2026-02-08, older than the docs site.
@@ -19,14 +19,7 @@ Grilled 2026-12-31.
 ### Studio
 
 * **Studio is the editor.** It lives at `/studio`, in `content/studio/`, with its own `mjs/`, `css/`, `components/` and `tests/`. Its page has no front matter, so the build copies it untouched. Full window, its own dark Shoelace chrome, no Pico and no site header.
-* **Moved unchanged first, conformed second**, so a failing test points at one cause. The move is done; the 143 tests are the safety net for the conforming.
-* **What the editor keeps that our rules didn't allow**, and the rules change to match:
-  * `export default` classes.
-  * Every class takes `{site}` and reaches shared state through it.
-  * The canvas and the command stack are the truth for the drawing. "UI renders from store state" applies to accounts and the board list.
-  * JavaScript may write CSS custom properties (`--pcb-grid-size`); it still writes no other style.
-  * The `.pcb-*` class prefix.
-* **What changes in the editor**: third-party imports through one `deps.mjs`, pinned; an entry module that creates the class and starts it; the product's name from `config.mjs`; camelCase ids; no inline `<style>`; strings from a file reach the DOM through `textContent`.
+* **The editor's own ways are in `CLAUDE.md`**: `export default` classes, `{site}` for shared state, the canvas and the command stack as the drawing's truth, CSS custom properties written from JavaScript, the `.pcb-*` class prefix. "UI renders from store state" applies to accounts and the board list.
 * **PcbMaker's parsers become Studio's import, and its exporter Studio's export.** PcbMaker itself stays in `tools/` as it is, and Studio never imports from that folder: the code is copied over and conformed.
 * **`tools/` is Scott's proofs of concept**: quick, rough, deployed with the site, held to none of its rules (`tools/README.md`).
 * **No bundling at first.** The browser loads the source modules, and `/studio/mjs/**` is served `no-cache`.
@@ -52,22 +45,6 @@ Grilled 2026-12-31.
 * **Live editing is deferred, the data shape isn't.** Listening for remote changes comes with sharing. Until then two tabs on one board overwrite each other object by object, last write wins.
 * **A person reads and writes only under their own uid.** Boards are private.
 * **No size or count caps in the early phases.** They come before launch.
-
-## Phase 3: conform
-
-The editor and `CLAUDE.md` agree, with the tests green throughout.
-
-- [ ] `CLAUDE.md` gains the editor's exceptions listed under "Decided"
-- [ ] `deps.mjs`: Fabric, Shoelace and the icon sets, each pinned; nothing else imports from a CDN
-- [ ] `startstudio.mjs` creates the app class and calls `start()`; the constructor no longer starts anything; `window.site` stays only if the tests need it
-- [ ] `config.mjs`: the product's name, never a literal
-- [ ] Element ids to camelCase, in the code, the stylesheet and the tests
-- [ ] The boot overlay's inline `<style>` into the stylesheet
-- [ ] The `innerHTML` audit: every string from a file or a person (a part's name, a KiCad footprint, a board's name, a label) reaches the DOM through `textContent`; `text.mjs` if a helper is wanted; a test with a hostile part name
-- [ ] Check an opened file before it is loaded: object kinds from an allowlist, image addresses that are data URLs only, numbers clamped
-- [ ] Two file names that differ only by case: none
-- [ ] `research/studio/SECURITY.md` ("User content")
-- [ ] **Scott's review**
 
 ## Phase 4: accounts
 

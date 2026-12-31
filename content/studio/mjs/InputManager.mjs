@@ -77,7 +77,7 @@ export default class InputManager {
         this.spaceHeld = true;
         e.preventDefault();
         const el = this.site._canvasEl;
-        if (el && !this.site.pan.isActive()) el.style.cursor = 'grab';
+        if (el && !this.site.pan.isActive()) el.dataset.cursor = 'grab';
         return;
       }
 
@@ -104,7 +104,7 @@ export default class InputManager {
           this._endMousePan();
         }
         const el = this.site._canvasEl;
-        if (el && !this.site.pan.isActive()) el.style.cursor = '';
+        if (el && !this.site.pan.isActive()) delete el.dataset.cursor;
       }
     });
   }
@@ -245,7 +245,7 @@ export default class InputManager {
 
     // Restore the grab cursor if the user is still holding space.
     if (this.spaceHeld && this.site._canvasEl) {
-      this.site._canvasEl.style.cursor = 'grab';
+      this.site._canvasEl.dataset.cursor = 'grab';
     }
   }
 

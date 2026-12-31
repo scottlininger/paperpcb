@@ -25,7 +25,7 @@ Everything not started yet. The current work is in [PLAN.md](PLAN.md).
 * **A trace's width** in the Inspector.
 * **A Layer Manager** panel.
 * **Live editing**: listen to a board's objects and apply remote changes to the canvas, with rules for undo and for two writers. The data is already one record per object (PLAN.md "Decided"). Comes with sharing.
-* **Self-hosted fonts and icons**: Inter and the icon sets come from other people's servers.
+* **Self-hosted fonts, icons and libraries**: Inter, the icon sets, Fabric and Shoelace come from other people's servers at run time, with no integrity hashes (research/studio/SECURITY.md "Third-party code").
 * **Cutter hardware**: a section for a home-built trace cutter and its firmware, if it comes to that.
 * **Share a board by link**: a `public` flag in the rules, and either the owner in the link or a `shared/{shareId}` branch that points at the board.
 * **Email verification**: needed once a board can be shared with a named person.

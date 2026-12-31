@@ -2,24 +2,27 @@
 
 How the board editor at `/studio/` is put together, and how to add to it. What each word means is in [VOCAB.md](../VOCAB.md); the parts library is in [COMPONENTS.md](COMPONENTS.md), traces in [TRACES.md](TRACES.md), the look in [UI.md](UI.md), the tests in [TESTING.md](TESTING.md).
 
-Studio was brought in as a working prototype and has not yet been brought into line with `CLAUDE.md`'s code style. Where it differs is listed under "Not yet in line" below.
-
 ## The files
 
 ```
 content/studio/
-├── index.html            Loads Shoelace, the stylesheet and icons.mjs, then creates EditorSite.
+├── index.html            The fonts, Shoelace's theme, the stylesheet, and one script: startstudio.mjs.
 ├── css/editor-site.css   Every style, on semantic .pcb-* class names. Variables at :root.
 ├── img/                  The logo.
 ├── components/           The parts library: index.json and one JSON file per part (COMPONENTS.md).
 ├── tests/                The QUnit suites and their runner (TESTING.md).
 └── mjs/
-    ├── EditorSite.mjs    The top-level class. init() writes the DOM and wires everything.
+    ├── startstudio.mjs   The entry module: registers the icons, creates EditorSite, starts it.
+    ├── deps.mjs          Every third-party module, pinned. Nothing else names a CDN.
+    ├── config.mjs        The product's name and the addresses Studio links to.
+    ├── EditorSite.mjs    The top-level class. start() writes the DOM and wires everything.
+    ├── text.mjs          Checks for strings from a file: icon names, image addresses.
+    ├── documentcheck.mjs What an opened file or a pasted payload may contain (SECURITY.md).
     ├── menus.mjs         The menus, as data: File, Edit, View, Insert, Help.
     ├── tools.mjs         The toolbar, as an ordered map of id to tool class.
     ├── layers.mjs        The order objects are drawn in: components, then traces.
     ├── units.mjs         Millimetres, inches and the grid.
-    ├── icons.mjs         Registers the icon sets with Shoelace.
+    ├── icons.mjs         registerIcons(): the icon sets <sl-icon> draws from.
     ├── InputManager.mjs  Parses shortcuts and routes keys and canvas pointer events.
     ├── CommandStack.mjs  Undo and redo.
     ├── BondRegistry.mjs  Which trace is attached to which pin (TRACES.md).
@@ -40,7 +43,15 @@ content/studio/
 
 `EditorSite` is the app. Every manager and tool is made with `new Thing({ site })` and reaches shared state through it: `site.fabric` (the canvas), `site.Fabric` (the library), `site.commandStack`, `site.tools`, `site.currentTool`, `site.bondRegistry`, `site.inspector`.
 
-`site.ready` is the promise `init()` returns. The tests wait on it.
+Creating an `EditorSite` starts nothing. `startstudio.mjs` creates it, puts it on `window.site` for the tests, and calls `site.start()`, which runs `init()` once and keeps its promise as `site.ready`. The tests wait on that.
+
+## Third-party code
+
+All of it comes through `mjs/deps.mjs`, pinned: Fabric 6.0.2, Shoelace 2.12.0 (its autoloader, which registers a component the first time its tag appears), Material Symbols and Bootstrap Icons. Two things can't come through a module and are pinned in `index.html`: Shoelace's dark theme stylesheet, which must match `deps.mjs`'s version, and the Inter font.
+
+Shoelace's autoloader finds where to fetch components from by looking for its own `<script>` tag. Imported as a module it has none, so `deps.mjs` calls `setBasePath`.
+
+The product's name and the addresses Studio links to (the docs, Discord, the welcome video) are in `mjs/config.mjs`.
 
 ## Data-driven UI
 
@@ -175,20 +186,11 @@ File ▸ Save downloads `{name}.paperpcb.json`, and File ▸ Open reads one back
 { format: 'paperpcb', version: 2, unit: 'mm', objects: [ /* each canvas object, with its data */ ] }
 ```
 
+A file is checked before it is loaded, and one that holds anything the editor would not have written is refused, leaving the open board as it was (SECURITY.md "Opened files").
+
 The file is self-contained. A placed part carries its whole definition with its image embedded as a data URL, and a pasted image keeps its bitmap the same way, so a file opens with no library. Opening a file starts a clean undo history. Version 2 is when traces became pin-to-pin: an older file opens, and its traces are dropped.
 
 ## What works, and what is only drawn
 
 * **Works**: the Select, Box, Pin and Text tools, undo and redo; group and ungroup; copy, cut and paste; the parts library, with drag onto the canvas, the Inspector's parameters, Convert to Component and Import KiCad; smart traces; pasting a PNG or JPEG from the system clipboard (sized at 300 DPI); the grid and its snap; zoom by wheel, pinch and Ctrl +, - and 0; Settings (grid snap, units, Reset View); save to and open from a file.
 * **Only drawn**: Share, Export and the account avatar in the header; the Grid Visibility toggle; the sidebar's view toggles. The Text tool drops a text but doesn't start editing it.
-
-## Not yet in line
-
-Where Studio differs from `CLAUDE.md`'s code style, until it is conformed:
-
-* Third-party code is imported where it is used (Fabric in `EditorSite.mjs`, Shoelace in the page), not through one `deps.mjs`.
-* The page sets `window.site = new EditorSite()`, and the constructor starts the app.
-* "PaperPCB" is a literal.
-* Element ids are kebab-case (`pcb-boot`).
-* The page has an inline `<style>` block for the boot overlay.
-* The DOM is written with `innerHTML` templates, some of which include names that come from a file.

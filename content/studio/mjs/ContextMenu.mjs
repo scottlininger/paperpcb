@@ -17,7 +17,7 @@ export default class ContextMenu {
   _build() {
     const host = document.createElement('div');
     host.className = 'pcb-context-menu-floating';
-    host.style.display = 'none';
+    host.hidden = true;
 
     const menu = document.createElement('sl-menu');
     host.appendChild(menu);
@@ -83,9 +83,8 @@ export default class ContextMenu {
 
     // Position then reveal. Measure after a frame so Shoelace has time to
     // upgrade and report a real size; clamp to viewport.
-    this._el.style.left = `${screenPos.x}px`;
-    this._el.style.top  = `${screenPos.y}px`;
-    this._el.style.display = 'block';
+    this._place(screenPos.x, screenPos.y);
+    this._el.hidden = false;
     this._open = true;
 
     requestAnimationFrame(() => {
@@ -96,15 +95,21 @@ export default class ContextMenu {
       let y = screenPos.y;
       if (x + rect.width  > window.innerWidth  - margin) x = window.innerWidth  - rect.width  - margin;
       if (y + rect.height > window.innerHeight - margin) y = window.innerHeight - rect.height - margin;
-      this._el.style.left = `${Math.max(margin, x)}px`;
-      this._el.style.top  = `${Math.max(margin, y)}px`;
+      this._place(Math.max(margin, x), Math.max(margin, y));
     });
+  }
+
+  // Where the menu sits, in client pixels. Written as custom properties the
+  // stylesheet reads (research/studio/UI.md "CSS").
+  _place(x, y) {
+    this._el.style.setProperty('--pcb-menu-x', `${x}px`);
+    this._el.style.setProperty('--pcb-menu-y', `${y}px`);
   }
 
   hide() {
     if (!this._open) return;
     this._open = false;
-    this._el.style.display = 'none';
+    this._el.hidden = true;
     this._menu.replaceChildren();
   }
 }

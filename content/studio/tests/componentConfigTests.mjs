@@ -14,7 +14,7 @@ async function select(site, id, params) {
 }
 
 function field(key) {
-  return getDocument().querySelector(`#pcb-inspector [data-param="${key}"]`);
+  return getDocument().querySelector(`#inspector [data-param="${key}"]`);
 }
 
 async function commit(el, value) {

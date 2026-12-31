@@ -1,6 +1,6 @@
 # Studio: testing
 
-Studio's tests are QUnit suites that run in the browser at http://localhost:5070/studio/tests/ (`npm run dev`). There are 143 tests with 589 assertions. The build's own tests are separate (`npm test`).
+Studio's tests are QUnit suites that run in the browser at http://localhost:5070/studio/tests/ (`npm run dev`). There are 159 tests with 663 assertions. The build's own tests are separate (`npm test`).
 
 ## How the page works
 
@@ -27,6 +27,10 @@ Copy one of the `*Tests.mjs` files, and add `await import('./newTests.mjs' + v);
   ```js
   assert.strictEqual(shape.entity?.constructor?.kind, 'pin');
   ```
+
+## QUnit
+
+QUnit 2.19.4 is loaded by the test page from its own CDN, as a classic script. It is the one third-party address outside `mjs/deps.mjs`, and only the test page uses it.
 
 ## What is tested by hand
 

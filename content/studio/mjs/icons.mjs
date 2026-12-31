@@ -1,25 +1,27 @@
-// Icon library registration for <sl-icon>.
-//
-// Shoelace ships with Bootstrap Icons as its default `library`. We swap
-// the default over to Material Symbols Outlined (fetched as per-icon SVGs
-// from jsDelivr), and keep Bootstrap Icons registered under
-// library="bootstrap" as an escape hatch for one-offs Material doesn't
-// cover (e.g. the Discord logo).
-//
-// This module must be imported before any <sl-icon> is parsed; index.html
-// loads it ahead of the EditorSite bootstrap script.
+/**
+ * @fileoverview The icon sets <sl-icon> draws from
+ * (research/studio/UI.md "Icons").
+ */
+import {registerIconLibrary, MATERIAL_ICONS_URL, BOOTSTRAP_ICONS_URL} from './deps.mjs';
+import {isIconName} from './text.mjs';
 
-import { registerIconLibrary } from
-  'https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.12.0/cdn/utilities/icon-library.js';
+// What an icon set answers for a name that isn't one: an address that
+// fetches nothing, so the icon stays empty.
+const NO_ICON = 'data:image/svg+xml,';
 
-registerIconLibrary('default', {
-  resolver: (name) =>
-    `https://cdn.jsdelivr.net/npm/@material-symbols/svg-600@latest/outlined/${name}.svg`,
-  mutator: (svg) => svg.setAttribute('fill', 'currentColor'),
-});
-
-registerIconLibrary('bootstrap', {
-  resolver: (name) =>
-    `https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/icons/${name}.svg`,
-  mutator: (svg) => svg.setAttribute('fill', 'currentColor'),
-});
+/**
+ * Makes Material Symbols Outlined the default icon set, in place of
+ * Shoelace's own Bootstrap Icons, and keeps Bootstrap Icons as
+ * library="bootstrap" for the few Material has no icon for (the Discord
+ * logo). Call it before any <sl-icon> is in the page.
+ */
+export function registerIcons() {
+  registerIconLibrary('default', {
+    resolver: (name) => isIconName(name) ? `${MATERIAL_ICONS_URL}${name}.svg` : NO_ICON,
+    mutator: (svg) => svg.setAttribute('fill', 'currentColor'),
+  });
+  registerIconLibrary('bootstrap', {
+    resolver: (name) => isIconName(name) ? `${BOOTSTRAP_ICONS_URL}${name}.svg` : NO_ICON,
+    mutator: (svg) => svg.setAttribute('fill', 'currentColor'),
+  });
+}

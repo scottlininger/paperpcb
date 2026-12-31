@@ -7,8 +7,7 @@
 import { formatLength } from './units.mjs';
 import { parseLength } from './lengthInput.mjs';
 
-const WELCOME_VIDEO_URL =
-  'https://www.youtube.com/embed/3dW4dJ7X9Tw?si=KGWnng4CcCq8j_Y0';
+import { PRODUCT_NAME, DOCS_URL, WELCOME_VIDEO_URL } from './config.mjs';
 
 const WELCOME =
   '<h3 class="pcb-inspector-welcome-title">Make PCBs at Home</h3>' +
@@ -16,18 +15,18 @@ const WELCOME =
   'traces, then export to your favorite cutting machine.</p>' +
   '<div class="pcb-inspector-welcome-link">' +
   '<button type="button" class="pcb-inspector-welcome-video">Watch a video</button>' +
-  '<a href="/docs" target="_blank" rel="noopener">Read the docs</a>' +
+  '<a class="pcb-inspector-welcome-docs" target="_blank" rel="noopener">Read the docs</a>' +
   '</div>';
 
 export default class Inspector {
   constructor({ site }) {
     this.site = site;
-    this._host = document.getElementById('pcb-inspector');
+    this._host = document.getElementById('inspector');
     this._component = null;
 
     this._host?.addEventListener('click', (e) => {
       if (!e.target.closest('.pcb-inspector-welcome-video')) return;
-      this.site._videoModal?.open(WELCOME_VIDEO_URL, 'Getting started with PaperPCB');
+      this.site._videoModal?.open(WELCOME_VIDEO_URL, `Getting started with ${PRODUCT_NAME}`);
     });
     // sl-change fires on commit/blur for input, select and switch alike.
     this._host?.addEventListener('sl-change', (e) => this._onFieldChange(e));
@@ -47,64 +46,90 @@ export default class Inspector {
 
     if (n === 0) {
       this._host.innerHTML = `<div class="pcb-inspector-welcome">${WELCOME}</div>`;
+      this._host.querySelector('.pcb-inspector-welcome-docs').href = DOCS_URL;
       return;
     }
     if (comp) {
-      this._host.innerHTML = this._componentForm(comp);
+      this._host.replaceChildren(this._componentForm(comp));
       return;
     }
-    this._host.innerHTML =
-      `<p class="pcb-inspector-summary">${n} item${n === 1 ? '' : 's'} selected</p>`;
+    const summary = document.createElement('p');
+    summary.className = 'pcb-inspector-summary';
+    summary.textContent = `${n} item${n === 1 ? '' : 's'} selected`;
+    this._host.replaceChildren(summary);
   }
 
   // ---- component param form ----
 
+  // Built from elements, never an HTML string: a part's name, its labels,
+  // its option texts and its values can all come from a file
+  // (research/studio/SECURITY.md "User content").
   _componentForm(comp) {
     const def = comp.data.def || {};
     const params = comp.data.params || {};
-    const rows = (def.params || [])
-      .map(sp => this._field(sp, params[sp.key])).join('');
-    const name = def.name || 'Component';
-    return `<div class="pcb-inspector-component">` +
-      `<div class="pcb-inspector-title">${escapeHtml(name)}</div>` +
-      `<div class="pcb-param-grid">${rows}</div></div>`;
+
+    const root = document.createElement('div');
+    root.className = 'pcb-inspector-component';
+    const title = document.createElement('div');
+    title.className = 'pcb-inspector-title';
+    title.textContent = String(def.name || 'Component');
+    const grid = document.createElement('div');
+    grid.className = 'pcb-param-grid';
+    for (const sp of def.params || []) {
+      grid.append(...this._field(sp, params[sp.key]));
+    }
+    root.append(title, grid);
+    return root;
   }
 
+  // One parameter's label and control, as two grid cells.
   _field(sp, value) {
-    const key = escapeHtml(sp.key);
-    const label = escapeHtml(sp.label || sp.key);
+    const label = document.createElement('label');
+    label.className = 'pcb-param-label';
+    label.textContent = String(sp.label || sp.key);
+
     let control;
     switch (sp.type) {
       case 'boolean':
-        control = `<sl-switch size="small" data-param="${key}" ` +
-          `${value ? 'checked' : ''}></sl-switch>`;
+        control = document.createElement('sl-switch');
+        control.checked = !!value;
         break;
       case 'enum':
-        control = `<sl-select size="small" data-param="${key}" ` +
-          `value="${escapeHtml(String(value))}" hoist>` +
-          (sp.options || []).map(o => {
-            const v = typeof o === 'object' ? o.value : o;
-            const t = typeof o === 'object' ? (o.label ?? o.value) : o;
-            return `<sl-option value="${escapeHtml(String(v))}">` +
-              `${escapeHtml(String(t))}</sl-option>`;
-          }).join('') + `</sl-select>`;
+        control = document.createElement('sl-select');
+        control.hoist = true;
+        for (const o of sp.options || []) {
+          const isObject = o && typeof o === 'object';
+          const option = document.createElement('sl-option');
+          option.value = String(isObject ? o.value : o);
+          option.textContent = String(isObject ? (o.label ?? o.value) : o);
+          control.appendChild(option);
+        }
+        control.value = String(value);
         break;
       case 'integer':
       case 'number':
-        control = `<sl-input size="small" type="number" data-param="${key}" ` +
-          `data-kind="number" value="${escapeHtml(String(value))}"></sl-input>`;
+        control = document.createElement('sl-input');
+        control.type = 'number';
+        control.dataset.kind = 'number';
+        control.value = String(value);
         break;
       case 'length':
-        control = `<sl-input size="small" data-param="${key}" ` +
-          `data-kind="length" value="${escapeHtml(
-            formatLength(Number(value), this.site.displayUnit))}"></sl-input>`;
+        control = document.createElement('sl-input');
+        control.dataset.kind = 'length';
+        control.value = formatLength(Number(value), this.site.displayUnit);
         break;
       default: // text
-        control = `<sl-input size="small" data-param="${key}" ` +
-          `data-kind="text" value="${escapeHtml(String(value ?? ''))}"></sl-input>`;
+        control = document.createElement('sl-input');
+        control.dataset.kind = 'text';
+        control.value = String(value ?? '');
     }
-    return `<label class="pcb-param-label">${label}</label>` +
-      `<div class="pcb-param-control">${control}</div>`;
+    control.size = 'small';
+    control.dataset.param = String(sp.key);
+
+    const cell = document.createElement('div');
+    cell.className = 'pcb-param-control';
+    cell.appendChild(control);
+    return [label, cell];
   }
 
   _onFieldChange(e) {
@@ -133,9 +158,4 @@ export default class Inspector {
     }
     comp.reconfigure({ [key]: value });
   }
-}
-
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"]/g, c =>
-    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 }

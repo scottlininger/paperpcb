@@ -17,6 +17,7 @@ import { isEditableTarget } from './InputManager.mjs';
 import { adopt as adoptEntity } from './entities/registry.mjs';
 import RasterImage from './entities/RasterImage.mjs';
 import { DEFAULT_GRID_MM } from './units.mjs';
+import { checkObjects } from './documentcheck.mjs';
 
 const MIME = 'application/x-pcb-objects';
 // One grid step so a paste lands on the next gridline when snap is on, and
@@ -117,7 +118,12 @@ export default class Clipboard {
     if (own) {
       try {
         e.preventDefault();
-        this._payload = JSON.parse(own);
+        // The payload may have been written by another tab, or by anything
+        // else that can write the clipboard: check it as a file is checked
+        // (research/studio/SECURITY.md "Opened files").
+        const payload = JSON.parse(own);
+        checkObjects(payload?.objects);
+        this._payload = payload;
         this._pasteCount = 1;
         this._dropPayload(this._payload, PASTE_NUDGE_MM);
         return;

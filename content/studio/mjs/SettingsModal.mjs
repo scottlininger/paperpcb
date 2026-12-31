@@ -23,23 +23,23 @@ export default class SettingsModal {
     root.innerHTML = `
       <div class="pcb-option-row">
         <span class="pcb-option-label">Grid Snap</span>
-        <sl-switch id="pcb-grid-snap" ${this.site.gridSnapEnabled ? 'checked' : ''} size="small"></sl-switch>
+        <sl-switch id="gridSnap" ${this.site.gridSnapEnabled ? 'checked' : ''} size="small"></sl-switch>
       </div>
       <div class="pcb-option-row">
         <span class="pcb-option-label">Grid Visibility</span>
         <div class="pcb-grid-visibility">
-          <span id="pcb-grid-label" class="pcb-grid-label">2.54mm</span>
+          <span id="gridLabel" class="pcb-grid-label">2.54mm</span>
           <sl-icon name="visibility"></sl-icon>
         </div>
       </div>
       <div class="pcb-option-row">
         <span class="pcb-option-label">Units</span>
-        <sl-button-group id="pcb-unit-toggle">
+        <sl-button-group id="unitToggle">
           <sl-button size="small" data-unit="mm" variant="primary">mm</sl-button>
           <sl-button size="small" data-unit="in">in</sl-button>
         </sl-button-group>
       </div>
-      <sl-button size="small" id="pcb-reset-view-btn" class="pcb-reset-view-btn">Reset View</sl-button>
+      <sl-button size="small" id="btnResetView" class="pcb-reset-view-btn">Reset View</sl-button>
     `;
     return root;
   }
@@ -48,12 +48,12 @@ export default class SettingsModal {
     const site = this.site;
     const root = this._modal._dialog;
 
-    const snapSwitch = root.querySelector('#pcb-grid-snap');
+    const snapSwitch = root.querySelector('#gridSnap');
     snapSwitch?.addEventListener('sl-change', () => {
       site.setGridSnapEnabled(snapSwitch.checked);
     });
 
-    const unitToggle = root.querySelector('#pcb-unit-toggle');
+    const unitToggle = root.querySelector('#unitToggle');
     unitToggle?.addEventListener('click', (e) => {
       const btn = e.target.closest('sl-button[data-unit]');
       if (!btn) return;
@@ -65,7 +65,7 @@ export default class SettingsModal {
       }
     });
 
-    root.querySelector('#pcb-reset-view-btn')?.addEventListener('click', () => {
+    root.querySelector('#btnResetView')?.addEventListener('click', () => {
       site.resetView();
     });
   }

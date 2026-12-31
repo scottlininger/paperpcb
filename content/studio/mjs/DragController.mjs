@@ -10,6 +10,8 @@
 // Uses plain mouse events rather than HTML5 DnD because the browser-owned
 // drag image fights the in-canvas preview swap we want.
 
+import { safeIconName } from './text.mjs';
+
 const PLACEHOLDER_MM = 50;
 
 export default class DragController {
@@ -67,7 +69,7 @@ export default class DragController {
     this._state.overCanvas = overCanvas;
 
     if (overCanvas) {
-      if (this._state.ghost) this._state.ghost.style.opacity = '0';
+      this._state.ghost?.classList.add('over-canvas');
       // Real preview if the instance is ready; placeholder otherwise.
       if (!this._state.preview) {
         if (this._state.resolvedInstance) this._useRealPreview();
@@ -79,7 +81,7 @@ export default class DragController {
       this._positionPreview(e);
     } else {
       if (this._state.preview) this._destroyPreview();
-      if (this._state.ghost) this._state.ghost.style.opacity = '';
+      this._state.ghost?.classList.remove('over-canvas');
       this._moveGhost(e.clientX, e.clientY);
     }
   }
@@ -175,11 +177,12 @@ export default class DragController {
   _makeGhost(component) {
     const el = document.createElement('div');
     el.className = 'pcb-drag-ghost';
-    el.innerHTML = `
-      <div class="pcb-component-preview">
-        <sl-icon name="${component.icon}"></sl-icon>
-      </div>
-    `;
+    const preview = document.createElement('div');
+    preview.className = 'pcb-component-preview';
+    const icon = document.createElement('sl-icon');
+    icon.name = safeIconName(component.icon);
+    preview.appendChild(icon);
+    el.appendChild(preview);
     document.body.appendChild(el);
     this._state.ghost = el;
   }
@@ -187,8 +190,8 @@ export default class DragController {
   _moveGhost(clientX, clientY) {
     const g = this._state?.ghost;
     if (!g) return;
-    g.style.left = `${clientX}px`;
-    g.style.top  = `${clientY}px`;
+    g.style.setProperty('--pcb-ghost-x', `${clientX}px`);
+    g.style.setProperty('--pcb-ghost-y', `${clientY}px`);
   }
 
   _destroyGhost() {

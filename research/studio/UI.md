@@ -65,8 +65,16 @@ Headlines are tracked at -0.02em; labels at 0 to +0.01em.
 
 ## Icons
 
-Material Symbols Outlined, fetched one SVG at a time through Shoelace's icon-library mechanism, with Bootstrap Icons registered as `library="bootstrap"` for the few that have no Material equivalent (`mjs/icons.mjs`). `icons.mjs` is imported before any `<sl-icon>` is parsed, so the first paint finds the right set.
+Material Symbols Outlined, fetched one SVG at a time through Shoelace's icon-library mechanism, with Bootstrap Icons registered as `library="bootstrap"` for the few that have no Material equivalent (`mjs/icons.mjs`). `startstudio.mjs` calls `registerIcons()` before the editor writes any `<sl-icon>`, so the first paint finds the right set. An icon set fetches nothing for a name that isn't one (SECURITY.md "Icon names").
 
 ## CSS
 
-One stylesheet, `css/editor-site.css`, on semantic `.pcb-*` class names, with its variables at `:root`. No inline `style` attributes. JavaScript may write a CSS custom property that the stylesheet then uses (`EditorSite._syncGrid()` writes `--pcb-grid-size` and the grid's offsets on `.pcb-canvas`; the gradient itself is in the CSS): a variable is state, not a new rule.
+One stylesheet, `css/editor-site.css`, on semantic `.pcb-*` class names, with its variables at `:root`. No inline `style` attributes. JavaScript writes no other style either. What it knows only at run time it writes as a CSS custom property, and the stylesheet uses it: a variable is state, not a new rule.
+
+* `--pcb-grid-size`, the grid's offsets, opacity and dot radius, on `.pcb-canvas` (`EditorSite._syncGrid()`); the gradient itself is in the CSS.
+* `--pcb-menu-x` and `--pcb-menu-y`: where the right-click menu sits.
+* `--pcb-ghost-x` and `--pcb-ghost-y`: where the chip sits while a part is dragged from the sidebar.
+
+Everything else is a class, an attribute or `hidden`: the pan cursor is `data-cursor="grab"` or `"grabbing"` on `.pcb-canvas`.
+
+Element ids are camelCase (`boardName`, `btnExport`, `componentList`).

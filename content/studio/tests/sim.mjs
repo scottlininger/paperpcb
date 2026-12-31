@@ -177,11 +177,11 @@ export const contextMenu = {
   },
   isOpen() {
     const el = this.el();
-    return !!el && el.style.display !== 'none';
+    return !!el && !el.hidden;
   },
   items() {
     const el = this.el();
-    if (!el || el.style.display === 'none') return [];
+    if (!el || el.hidden) return [];
     return [...el.querySelectorAll('sl-menu-item')].map(mi => ({
       // The icon prefix is a child element whose textContent is the Material
       // Symbols ligature ('content_cut' etc.) — strip it by reading only the

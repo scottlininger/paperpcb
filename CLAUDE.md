@@ -10,7 +10,7 @@ Where everything lives, and how the build reads it, is in `research/STRUCTURE.md
 * `www/`: the build's output, which Firebase Hosting serves. Generated and gitignored: never edit it by hand, and neither `node_modules/`.
 * `scripts/`: the build (`build.mjs`) and its tests. `layouts/`: the EJS layouts and partials every page is rendered into.
 * `nav.mjs`: the header's links and the docs' chapters. The build fails when it and `content/docs/` disagree. A page that isn't written yet is a `draft: true` page that says "coming soon".
-* `content/studio/`: Studio, the board editor, at `/studio/`, with its tests at `/studio/tests/`. The build copies the folder untouched. How it works is in `research/studio/` (ARCHITECTURE, UI, TESTING, COMPONENTS, TRACES). It came in as a working prototype and isn't yet in line with the code style below (`ARCHITECTURE.md` "Not yet in line"): follow the code that's there until PLAN.md's conform phase.
+* `content/studio/`: Studio, the board editor, at `/studio/`, with its tests at `/studio/tests/`. The build copies the folder untouched. How it works is in `research/studio/` (ARCHITECTURE, UI, TESTING, COMPONENTS, TRACES).
 * `content/tools/`: Scott's quick proofs of concept, one folder each, deployed with the site (`content/tools/README.md`). The build copies the folder untouched. They aren't held to the rules below: don't tidy them unless asked, and nothing outside the folder imports from it. `PcbMaker/` converts Gerber zips and PSDs into per-layer SVG, PNG, STL and STEP; Studio's import and export are built from copies of its parsers.
 * `research/`: the plan, the backlog, the ground rules, the vocabulary, and the as-built docs. `research/design/` holds source artwork (PSDs). Never served.
 
@@ -31,21 +31,21 @@ Where everything lives, and how the build reads it, is in `research/STRUCTURE.md
 
 For Studio and anything new in the browser, but not `tools/`. The build's scripts are plain JS with JSDoc `/** ... */` above each function.
 
-* Plain ES6 classes, one class per `.mjs` file. No build step for development: the browser loads the source modules. Classes are `PascalCase.mjs`, other modules lowercase. **Two file names must never differ only by case** (`Shell.mjs` vs `shell.mjs`): the Mac filesystem treats them as one file and silently overwrites. Check `ls` before creating a class file.
+* Plain ES6 classes, one class per `.mjs` file, exported by name or as the default. No build step for development: the browser loads the source modules. Classes are `PascalCase.mjs`, other modules lowercase. **Two file names must never differ only by case** (`Shell.mjs` vs `shell.mjs`): the Mac filesystem treats them as one file and silently overwrites. Check `ls` before creating a class file.
 * Importing a class file has no side effects. Each HTML page has a tiny entry module that creates the page's class and starts it, and it cannot share its class's name. Views are classes too: `new View({element, app, window})`, `start()`, `stop()`.
-* Classes take their dependencies (store, clock, document) in the constructor so tests can pass mocks.
+* Classes take their dependencies (store, clock, document) in the constructor so tests can pass mocks. In Studio's editor that is one `{site}`: every manager, tool and entity is made with `new Thing({site})` and reaches shared state through it (`research/studio/ARCHITECTURE.md` "The site object").
 * The product's name comes from `config.mjs`, never a literal in code.
 * JSDoc on classes and public methods. Comments explain why, not what.
 * Comments cite the as-built docs (`research/studio/X.md "Section"`, `research/VOCAB.md`), **never PLAN.md**: a phase is deleted from PLAN.md when it ends, and the citation would point at nothing.
 * Third-party code is imported only through `deps.mjs`, at pinned versions. Firebase is imported only by `Store.mjs` and `Auth.mjs`, through `firebaseapp.mjs`'s one app; everything else gets a `Store` or an `Auth`.
-* UI renders from store state: a click writes to the store, the DOM updates when the change comes back.
-* Strings from a person or a file (a board's name, a file name, a layer name) reach the DOM only through `textContent` or a property, never `innerHTML`. Addresses, enum-like values and numbers go through a check, an allowlist or a clamp before they touch `src`, a class name or a `data-` attribute.
+* UI renders from store state: a click writes to the store, the DOM updates when the change comes back. The drawing is the exception: the canvas and the command stack are its truth, and anything undoable goes through `site.commandStack`.
+* Strings from a person or a file (a board's name, a file name, a layer name) reach the DOM only through `textContent` or a property, never `innerHTML`. Addresses, enum-like values and numbers go through a check, an allowlist or a clamp before they touch `src`, a class name or a `data-` attribute: `text.mjs` has the checks, and `documentcheck.mjs` holds an opened file to what the editor writes (`research/studio/SECURITY.md`).
 
 ## HTML and CSS
 
-* No inline styles, ever, including from JavaScript. Toggle classes or data attributes instead.
+* No inline styles, ever, including from JavaScript. Toggle classes or data attributes instead. The one exception: JavaScript may write a CSS custom property for a value only known at run time (a position, the grid's size), and the stylesheet uses it.
 * Minimal semantic markup, one class per thing, no wrapper soup.
-* **CSS class names are lowercase with dashes between words**: `layer-list`, `drop-zone`. Not `layerlist`, not `layerList`.
+* **CSS class names are lowercase with dashes between words**: `layer-list`, `drop-zone`. Not `layerlist`, not `layerList`. Studio's start with `pcb-`.
 * Element ids are camelCase (`boardName`, `btnSave`).
 * CSS custom properties for any colour or size that repeats.
 * The site's pages are Pico, with our own additions in `content/css/site.css`. Studio is Shoelace for menus, dialogs and form controls, with plain HTML and CSS around them, and no Pico.
@@ -57,7 +57,7 @@ For Studio and anything new in the browser, but not `tools/`. The build's script
 * Logic with edge cases gets tests in the same phase it is written. Tests never load Firebase: they use mocks.
 * **Keep the chrome-devtools windows few.** Reuse one working page with `navigate_page` instead of opening another per check. Before handing work back, `list_pages` and close every page Claude opened that isn't still needed. Never close pages Scott opened, and never the last page.
 * `npm test` runs the build's tests. A change to `scripts/` gets a test there.
-* Studio's QUnit suites run at `/studio/tests/`: 143 tests against the real editor in an iframe. Run them after any change to `content/studio/`, in a fresh isolated context (`research/studio/TESTING.md`).
+* Studio's QUnit suites run at `/studio/tests/`: 159 tests against the real editor in an iframe. Run them after any change to `content/studio/`, in a fresh isolated context (`research/studio/TESTING.md`).
 
 ## Data
 

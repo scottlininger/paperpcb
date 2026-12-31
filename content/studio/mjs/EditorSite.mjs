@@ -1,14 +1,13 @@
-// Top-level controller for the PaperPCB editor. The only code that
-// index.html runs directly is `new EditorSite()` — the constructor kicks off
-// an async init() that writes the entire shell to document.body, mounts
-// Fabric, and wires the tools + input manager together.
+// Top-level controller for the editor. startstudio.mjs creates it and calls
+// start(), which runs an async init() that writes the entire shell to
+// document.body, mounts Fabric, and wires the tools + input manager together.
 //
 // Every cross-module reference lives on the site instance: site.fabric (the
 // fabric.Canvas), site.Fabric (the fabric namespace), site.menus, site.tools,
 // site.commandStack, site.inputManager, site.components. Tools and managers
 // receive `{ site }` in their constructor and reach back through there.
 
-import * as fabric from 'https://esm.sh/fabric@6.0.2';
+import { fabric } from './deps.mjs';
 
 import menus from './menus.mjs';
 import tools from './tools.mjs';
@@ -31,6 +30,9 @@ import ConvertWizard from './ConvertToComponent.mjs';
 import KicadImporter from './KicadImport.mjs';
 import { adopt as adoptEntity } from './entities/registry.mjs';
 import { layerRank } from './layers.mjs';
+import { safeIconName } from './text.mjs';
+import { checkObjects } from './documentcheck.mjs';
+import { PRODUCT_NAME } from './config.mjs';
 import { PX_PER_MM, DEFAULT_GRID_MM, DEFAULT_ZOOM, formatLength, mmToIn } from './units.mjs';
 
 export default class EditorSite {
@@ -51,9 +53,15 @@ export default class EditorSite {
     this.gridSnapEnabled = true;
     this._gridSnapOverrideMm = null;
 
-    // Hold the init promise so tests (and any future async caller) can
-    // `await site.ready` instead of polling. Production code drops it.
-    this.ready = this.init();
+    // Set by start(): resolves when the editor is ready to use.
+    this.ready = null;
+  }
+
+  // Starts the editor, once. Holds the init promise so tests (and any other
+  // async caller) can `await site.ready` instead of polling.
+  start() {
+    this.ready ??= this.init();
+    return this.ready;
   }
 
   async init() {
@@ -85,7 +93,7 @@ export default class EditorSite {
     // <sl-option> children are upgraded eagerly when the parent connects.
     for (const tag of ['sl-alert', 'sl-select', 'sl-option']) {
       const el = document.createElement(tag);
-      el.style.display = 'none';
+      el.className = 'pcb-preload';
       document.body.appendChild(el);
       customElements.whenDefined(tag).then(() => el.remove());
     }
@@ -204,7 +212,7 @@ export default class EditorSite {
   // components we actually use have upgraded, so the user never sees raw
   // <sl-*> tags flash into styled controls.
   async _hideBootOverlay() {
-    const overlay = document.getElementById('pcb-boot');
+    const overlay = document.getElementById('bootOverlay');
     if (!overlay) return;
 
     const needed = ['sl-button', 'sl-icon-button', 'sl-icon', 'sl-dropdown',
@@ -403,7 +411,7 @@ export default class EditorSite {
   }
 
   _refreshUnitReadouts() {
-    const gridLabel = document.getElementById('pcb-grid-label');
+    const gridLabel = document.getElementById('gridLabel');
     if (gridLabel) {
       gridLabel.textContent = this.displayUnit === 'in'
         ? `${mmToIn(DEFAULT_GRID_MM).toFixed(3)}in`
@@ -494,8 +502,12 @@ export default class EditorSite {
   // fresh baseline, not an undoable edit).
   async loadDocument(doc) {
     if (!doc || doc.format !== EditorSite.FILE_FORMAT || !Array.isArray(doc.objects)) {
-      throw new Error('Not a PaperPCB document');
+      throw new Error(`Not a ${PRODUCT_NAME} document`);
     }
+    // Throws when the file holds anything the editor would not have written
+    // (research/studio/SECURITY.md "Opened files"), before the canvas is
+    // cleared: a refused file leaves the open board as it was.
+    checkObjects(doc.objects);
     this.newDocument();
     const added = await this.Fabric.util.enlivenObjects(doc.objects);
     for (const obj of added) {
@@ -529,7 +541,7 @@ export default class EditorSite {
   }
 
   _projectName() {
-    const el = document.getElementById('pcb-project-name');
+    const el = document.getElementById('boardName');
     const name = (el?.value || 'Untitled-PCB').trim() || 'Untitled-PCB';
     return name.replace(/[^\w.-]+/g, '_');
   }
@@ -847,13 +859,13 @@ export default class EditorSite {
           <div class="pcb-header-left">
             <img class="pcb-logo" src="img/paperpcb.svg" alt="" />
             <div class="pcb-header-divider"></div>
-            <input class="pcb-project-name" id="pcb-project-name" type="text" value="Untitled-PCB" spellcheck="false" autocomplete="off" />
+            <input class="pcb-project-name" id="boardName" type="text" value="Untitled-PCB" spellcheck="false" autocomplete="off" />
           </div>
           <div class="pcb-header-right">
-            <sl-button pill size="small" id="pcb-share-btn">
+            <sl-button pill size="small" id="btnShare">
               <sl-icon name="share" slot="prefix"></sl-icon> Share
             </sl-button>
-            <sl-button class="pcb-primary" pill size="small" variant="primary" id="pcb-export-btn">
+            <sl-button class="pcb-primary" pill size="small" variant="primary" id="btnExport">
               <sl-icon name="download" slot="prefix"></sl-icon> Export
             </sl-button>
             <sl-icon name="account_circle" class="pcb-header-account"></sl-icon>
@@ -863,21 +875,21 @@ export default class EditorSite {
         <div class="pcb-content-wrapper">
           <div class="pcb-main">
             <nav class="pcb-menubar">
-              <div class="pcb-menu-items" id="pcb-menu-items"></div>
+              <div class="pcb-menu-items" id="menuItems"></div>
             </nav>
 
-            <main class="pcb-canvas" id="pcb-canvas">
-              <div class="pcb-canvas-stage" id="pcb-canvas-stage">
-                <canvas id="pcb-fabric"></canvas>
+            <main class="pcb-canvas" id="canvas">
+              <div class="pcb-canvas-stage" id="canvasStage">
+                <canvas id="fabricCanvas"></canvas>
               </div>
 
-              <div class="pcb-toolbar" id="pcb-toolbar"></div>
+              <div class="pcb-toolbar" id="toolbar"></div>
             </main>
           </div>
 
           <aside class="pcb-sidebar">
             <div class="pcb-sidebar-content">
-              <section class="pcb-inspector-panel" id="pcb-inspector"></section>
+              <section class="pcb-inspector-panel" id="inspector"></section>
               <div class="pcb-sidebar-header">
                 <span>Components</span>
                 <sl-icon name="add_box" class="pcb-sidebar-add"></sl-icon>
@@ -888,11 +900,11 @@ export default class EditorSite {
                 <sl-tab slot="nav" panel="custom">Custom</sl-tab>
               </sl-tab-group>
               <div class="pcb-search-container">
-                <sl-input id="pcb-search" class="pcb-search-input" placeholder="Search" size="small" autocomplete="off" spellcheck="false">
+                <sl-input id="componentSearch" class="pcb-search-input" placeholder="Search" size="small" autocomplete="off" spellcheck="false">
                   <sl-icon name="search" slot="prefix"></sl-icon>
                 </sl-input>
               </div>
-              <section class="pcb-sidebar-section" id="pcb-components"></section>
+              <section class="pcb-sidebar-section" id="componentList"></section>
             </div>
           </aside>
         </div>
@@ -903,7 +915,7 @@ export default class EditorSite {
   // ------------- Menus -------------
 
   _renderMenus() {
-    const host = document.getElementById('pcb-menu-items');
+    const host = document.getElementById('menuItems');
 
     for (const [menuKey, menu] of Object.entries(this.menus)) {
       const dropdown = document.createElement('sl-dropdown');
@@ -916,7 +928,7 @@ export default class EditorSite {
       dropdown.appendChild(trigger);
 
       const slMenu = document.createElement('sl-menu');
-      slMenu.style.minWidth = '220px';
+      slMenu.className = 'pcb-menu';
 
       for (const [itemKey, item] of Object.entries(menu.items)) {
         if (item.separator) {
@@ -991,7 +1003,7 @@ export default class EditorSite {
   // ------------- Toolbar -------------
 
   _renderToolbar() {
-    const host = document.getElementById('pcb-toolbar');
+    const host = document.getElementById('toolbar');
     let lastWasMomentary = false;
 
     for (const [id, tool] of Object.entries(this.tools)) {
@@ -1005,7 +1017,9 @@ export default class EditorSite {
 
       const btn = document.createElement('button');
       btn.className = 'pcb-tool-button';
-      btn.innerHTML = `<sl-icon name="${tool.icon}"></sl-icon>`;
+      const icon = document.createElement('sl-icon');
+      icon.name = safeIconName(tool.icon);
+      btn.appendChild(icon);
       btn.addEventListener('click', () => this.setTool(id));
       tool.element = btn;
 
@@ -1046,12 +1060,13 @@ export default class EditorSite {
   // shows everything; 'standard' filters on the data category. ('custom'
   // is handled separately in _renderComponents — no parts exist yet.)
   _visibleComponents() {
-    const input = document.getElementById('pcb-search');
+    const input = document.getElementById('componentSearch');
     const q = (input?.value || '').trim().toLowerCase();
     let list = this.components;
     if (q) {
       list = list.filter(c =>
-        c.name.toLowerCase().includes(q) || c.meta.toLowerCase().includes(q));
+        String(c.name ?? '').toLowerCase().includes(q) ||
+        String(c.meta ?? '').toLowerCase().includes(q));
     }
     if (this._componentTab === 'standard') {
       list = list.filter(c => c.category === 'standard');
@@ -1075,9 +1090,9 @@ export default class EditorSite {
   }
 
   _renderComponents() {
-    const host = document.getElementById('pcb-components');
+    const host = document.getElementById('componentList');
     if (!host) return;
-    host.innerHTML = '';
+    host.replaceChildren();
 
     const list = this._visibleComponents();
     if (!list.length) {
@@ -1093,22 +1108,31 @@ export default class EditorSite {
     for (const c of list) {
       const card = document.createElement('div');
       card.className = 'pcb-component-card';
-      card.innerHTML = `
-        <div class="pcb-component-preview">
-          <sl-icon name="${c.icon}"></sl-icon>
-        </div>
-        <div class="pcb-component-info">
-          <div class="pcb-component-name">${c.name}</div>
-          <div class="pcb-component-meta">${c.meta}</div>
-        </div>
-      `;
+      // A part's name, meta and icon can come from a file (a KiCad import,
+      // a converted part), so they are set as text and the icon's name is
+      // checked (research/studio/SECURITY.md "User content").
+      const preview = document.createElement('div');
+      preview.className = 'pcb-component-preview';
+      const icon = document.createElement('sl-icon');
+      icon.name = safeIconName(c.icon);
+      preview.appendChild(icon);
+      const info = document.createElement('div');
+      info.className = 'pcb-component-info';
+      const name = document.createElement('div');
+      name.className = 'pcb-component-name';
+      name.textContent = String(c.name ?? '');
+      const meta = document.createElement('div');
+      meta.className = 'pcb-component-meta';
+      meta.textContent = String(c.meta ?? '');
+      info.append(name, meta);
+      card.append(preview, info);
       host.appendChild(card);
       this.dragController.attach(card, c);
     }
   }
 
   _wireSearch() {
-    const input = document.getElementById('pcb-search');
+    const input = document.getElementById('componentSearch');
     input.addEventListener('sl-input', () => this._renderComponents());
   }
 
@@ -1121,15 +1145,15 @@ export default class EditorSite {
   }
 
   _wireHeader() {
-    document.getElementById('pcb-share-btn').addEventListener('click', () => console.log('[header] share'));
-    document.getElementById('pcb-export-btn').addEventListener('click', () => console.log('[header] export'));
+    document.getElementById('btnShare').addEventListener('click', () => console.log('[header] share'));
+    document.getElementById('btnExport').addEventListener('click', () => console.log('[header] export'));
   }
 
   // ------------- Fabric -------------
 
   _mountFabric() {
-    const stage = document.getElementById('pcb-canvas-stage');
-    const canvasEl = document.getElementById('pcb-fabric');
+    const stage = document.getElementById('canvasStage');
+    const canvasEl = document.getElementById('fabricCanvas');
 
     const { width, height } = stage.getBoundingClientRect();
 
@@ -1160,21 +1184,16 @@ export default class EditorSite {
     this.fabric.on('object:added', () => this.restackByLayer());
 
     // Keep the CSS dot grid on .pcb-canvas in sync with Fabric's viewport.
-    this._canvasEl = document.getElementById('pcb-canvas');
+    this._canvasEl = document.getElementById('canvas');
     this.fabric.on('after:render', () => {
       this._syncGrid();
       this._broadcastZoomToEntities();
     });
     this._syncGrid();
 
-    // Fabric re-parents our <canvas> into a .canvas-container div. Make that
-    // wrapper fill the stage so the dot grid (on the stage) shows through.
-    const wrapper = canvasEl.parentElement;
-    if (wrapper && wrapper.classList.contains('canvas-container')) {
-      wrapper.style.position = 'absolute';
-      wrapper.style.inset = '0';
-      wrapper.style.background = 'transparent';
-    }
+    // Fabric re-parents our <canvas> into a .canvas-container div. The
+    // stylesheet makes that wrapper fill the stage so the dot grid (on the
+    // stage) shows through.
 
     const ro = new ResizeObserver(() => {
       const r = stage.getBoundingClientRect();

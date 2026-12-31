@@ -28,8 +28,8 @@ export default class PanTool {
     this._last = { x: startPt.x, y: startPt.y };
     const el = this.site._canvasEl;
     if (el) {
-      this._prevCursor = el.style.cursor;
-      el.style.cursor = 'grabbing';
+      this._prevCursor = el.dataset.cursor;
+      el.dataset.cursor = 'grabbing';
     }
   }
 
@@ -49,7 +49,10 @@ export default class PanTool {
     this._source = null;
     this._last = null;
     const el = this.site._canvasEl;
-    if (el) el.style.cursor = this._prevCursor || '';
+    if (el) {
+      if (this._prevCursor) el.dataset.cursor = this._prevCursor;
+      else delete el.dataset.cursor;
+    }
     this._prevCursor = null;
   }
 }
