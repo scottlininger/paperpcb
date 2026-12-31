@@ -52,11 +52,11 @@ What a reader has to understand:
 
 ## What is built
 
-`content/studio/kicad/` is **gitignored**, and `firebase.json` leaves it out of a deploy: it is a copy of the library, and whether to host one is undecided.
+`content/studio/kicad/` is **gitignored, but deployed**: the build copies it into `www/` with the rest of Studio, so a hosting deploy publishes whatever is built on the machine that deploys. Run `fetch.mjs` and `build.mjs` before deploying from a fresh checkout, or the live search has no library.
 
 * `index.json`: every footprint as one row: library, name, description, tags, pad count, kind, width, height, smallest gap. 3.6 MB, 400 KB compressed. Loaded when the dialog first opens, and searched in the browser.
 * `lib/{library}.json`: the footprints of one library, as `readFootprint()` returns them, less what is not drawn. Fetched when a part in it is first looked at. 113 MB in all; the largest is 7.6 MB (`Package_BGA`), most are under 1 MB.
-* `LICENSE.md`: the library's own, which travels with any copy.
+* `LICENSE.md`: the library's own, which travels with any copy. `NOTICE.md`: where the files are from and what was changed, as the licence asks.
 
 For a version that ships, a file per library is too coarse (looking at one BGA fetches 7.6 MB): a file per footprint, or libraries cut into pieces, with the big BGAs left out or made on request.
 
@@ -102,7 +102,6 @@ Follow the stable tags, not the development branch. A point release is a few foo
 ## Undecided
 
 * **The footprint question.** KiCad's footprints are drawn for a fab. A cutter needs wider pads and gaps, and a Gerber export needs the true ones. Either a part holds one true footprint and the cutter's copper is derived from it by rules (with overrides for the parts where rules fail), or it holds two, or Studio's parts stay cutter-first and KiCad is only a reference. Until this is settled, pads stay round pins.
-* **Whether to host a copy.** Hosting the index and part files makes us a redistributor under CC-BY-SA: an attribution in the dialog and on the site, the licence beside the files, and a note of what was changed. The alternative is to fetch footprints from GitLab as they are asked for, and host only the index, which is still a derived copy.
 * **How much of it.** All 15,472, or what a cutter can make, or a chosen few hundred with cutter-ready copper.
 * **Where a cutter's limits are**: the least gap and the narrowest pad that survive cutting and weeding. A test board would say.
 * **3D models and symbols** are separate libraries (`kicad-packages3D`, `kicad-symbols`) and were not looked at.

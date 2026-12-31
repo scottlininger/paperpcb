@@ -6,8 +6,8 @@
  *
  *   node scripts/kicad/build.mjs
  *
- * It writes content/studio/kicad/, which is gitignored: the output is a
- * redistributed form of the library, and whether to host it is undecided.
+ * It writes content/studio/kicad/, which is gitignored but deployed with the
+ * site: run this before a hosting deploy.
  */
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -63,8 +63,26 @@ const index = {
   parts,
 };
 writeFileSync(join(OUT, 'index.json'), JSON.stringify(index, round));
-// The library's own licence travels with any copy of it.
+// The library's own licence travels with any copy of it, with where it is
+// from and what was changed, as the licence asks.
 copyFileSync(join(source, 'LICENSE.md'), join(OUT, 'LICENSE.md'));
+writeFileSync(join(OUT, 'NOTICE.md'), `# KiCad footprint library
+
+The files in this folder are made from the KiCad footprint library, release ${RELEASE}:
+${PROJECT_URL}
+
+Copyright the KiCad library contributors. Licensed under CC-BY-SA 4.0 with the
+KiCad libraries exception: see LICENSE.md beside this file. These files are
+offered under the same licence.
+
+What was changed: each footprint was converted from its .kicad_mod file to
+JSON, keeping its name, description, tags, reference, pads, and the graphics
+of its front silkscreen and fabrication layers. Other layers, 3D model
+references and other properties were left out, numbers were rounded to a
+thousandth of a millimetre, and the footprints of each library were gathered
+into one file. index.json lists every footprint with measurements computed
+from it.
+`);
 
 const mb = (n) => (n / 1048576).toFixed(1) + ' MB';
 console.log(`${parts.length} footprints from ${libraries.length} libraries, release ${RELEASE}`);

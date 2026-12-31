@@ -32,8 +32,7 @@
     "ignore": [
       "firebase.json",
       "**/.*",
-      "**/node_modules/**",
-      "studio/kicad/**"
+      "**/node_modules/**"
     ],
     "redirects": [
       {
