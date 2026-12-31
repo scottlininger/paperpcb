@@ -28,6 +28,7 @@ import BondRegistry from './BondRegistry.mjs';
 import ComponentLibrary from './ComponentLibrary.mjs';
 import ConvertWizard from './ConvertToComponent.mjs';
 import KicadImporter from './KicadImport.mjs';
+import PartFinder from './PartFinder.mjs';
 import { adopt as adoptEntity } from './entities/registry.mjs';
 import { layerRank } from './layers.mjs';
 import { safeIconName } from './text.mjs';
@@ -157,6 +158,7 @@ export default class EditorSite {
     this.components = this.componentLibrary.list();
     this._convertWizard = new ConvertWizard({ site: this });
     this._kicadImporter = new KicadImporter({ site: this });
+    this.partFinder = new PartFinder({ site: this });
 
     this._renderToolbar();
     this._renderSidebar();
@@ -974,7 +976,7 @@ export default class EditorSite {
               <section class="pcb-inspector-panel" id="inspector"></section>
               <div class="pcb-sidebar-header">
                 <span>Components</span>
-                <sl-icon name="add_box" class="pcb-sidebar-add"></sl-icon>
+                <button class="pcb-sidebar-add" id="btnFindPart" type="button" title="Find a part" aria-label="Find a part"><sl-icon name="add_box"></sl-icon></button>
               </div>
               <sl-tab-group class="pcb-component-tabs">
                 <sl-tab slot="nav" panel="all" active>All</sl-tab>
@@ -1167,6 +1169,12 @@ export default class EditorSite {
     this._convertWizard?.open(objects);
   }
 
+  // Insert ▸ Component, and the + beside Components: search KiCad's
+  // footprint library (research/studio/KICAD.md "The prototype").
+  openPartFinder() {
+    this.partFinder.open();
+  }
+
   importKicad() {
     this._kicadImporter?.open();
   }
@@ -1229,6 +1237,7 @@ export default class EditorSite {
   _wireHeader() {
     document.getElementById('btnShare').addEventListener('click', () => console.log('[header] share'));
     document.getElementById('btnExport').addEventListener('click', () => console.log('[header] export'));
+    document.getElementById('btnFindPart').addEventListener('click', () => this.openPartFinder());
     const name = document.getElementById('boardName');
     name.maxLength = MAX_BOARD_NAME_LENGTH;
     name.value = DEFAULT_BOARD_NAME;

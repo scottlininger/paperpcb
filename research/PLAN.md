@@ -40,11 +40,11 @@ Grilled 2026-12-31.
 
 Whether Studio's parts could come from KiCad's open footprint library, tried far enough to decide. On the local branch `kicad-research`, not pushed: nothing here is decided, and the branch may be thrown away. What was learned is in `research/studio/KICAD.md`.
 
-- [ ] A survey of the library: how many footprints, of what kinds, what a reader must understand, how many a cutter could make
-- [ ] Scripts that fetch a pinned release, build a search index from it, and say what a newer release changes
-- [ ] A reader for footprints, shared by the scripts and the editor, with tests
-- [ ] A prototype in Studio: search the library, look at a footprint, add it to the parts
-- [ ] `research/studio/KICAD.md`: what was learned, how a snapshot is kept up to date, what is undecided
+- [x] A survey of the library: how many footprints, of what kinds, what a reader must understand, how many a cutter could make
+- [x] Scripts that fetch a pinned release, build a search index from it, and say what a newer release changes
+- [x] A reader for footprints, shared by the scripts and the editor, with tests
+- [x] A prototype in Studio: search the library, look at a footprint, add it to the parts
+- [x] `research/studio/KICAD.md`: what was learned, how a snapshot is kept up to date, what is undecided
 - [ ] **Scott's review**: pursue it or not, and the footprint question (one true footprint, two, or cutter-first)
 
 ## Phase 7: UI tweaks

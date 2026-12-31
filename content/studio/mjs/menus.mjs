@@ -156,7 +156,10 @@ const menus = {
         action: (site) => site.setTool('text'),
       },
       sep1: { separator: true },
-      Component: { label: 'Component…', icon: 'memory' },
+      Component: {
+        label: 'Component…', icon: 'memory',
+        action: (site) => site.openPartFinder(),
+      },
     },
   },
 

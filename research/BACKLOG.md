@@ -17,7 +17,7 @@ Everything not started yet. The current work is in [PLAN.md](PLAN.md).
 * **Refresh a placed part** from a newer definition, as something a person opts into. `libraryId` is already kept.
 * **Custom parts that last**: converted and imported parts are gone on reload. Save them to the account.
 * **Convert to Component on nested groups.** Today it handles flat selections.
-* **More of KiCad**: arcs and polygons, pad rotation, layer colours, `.kicad_sym`.
+* **More of KiCad**: `.kicad_sym`, zones, and the rest of what `research/studio/KICAD.md` lists as not read or undecided.
 * **A parts search** over a web API, if the library grows large.
 * **Copper pads drawn by hand** that traces can attach to.
 * **Selecting a trace by its copper, not its box** (research/studio/TRACES.md "Selecting one"). A geometric hit test was written and shelved: Fabric 6 only consults a private canvas method for clicks, and patching a private method could break on an upgrade. Find a public hook first; then settle the margin, since one screen pixel may be too strict for a thin trace.

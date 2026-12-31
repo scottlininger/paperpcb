@@ -156,10 +156,10 @@ function readPad(node) {
   const drillNode = kid(node, 'drill');
   let drill = null;
   if (drillNode) {
-    const numbers = drillNode.filter((v) => typeof v === 'string' && v !== 'oval').map((v) => num(v));
+    const numbers = drillNode.slice(1).filter((v) => typeof v === 'string' && v !== 'oval').map((v) => num(v));
     const offset = kid(drillNode, 'offset');
     if (numbers.length) {
-      drill = {w: numbers[0], h: numbers[1] ?? numbers[0], oval: drillNode.includes('oval')};
+      drill = {w: numbers[0], h: numbers[1] ?? numbers[0], oval: drillNode.slice(1).includes('oval')};
       if (offset) drill.offset = point(offset);
     }
   }

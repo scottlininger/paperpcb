@@ -23,7 +23,7 @@ paperpcb/
 ├── .firebaserc           The Firebase project: paperpcb.
 ├── nav.mjs               The navigation, by hand: the header's links and the docs' chapters.
 │
-├── scripts/              The build, plain JS with JSDoc.
+├── scripts/              The build, plain JS with JSDoc. `scripts/kicad/` is apart from it: research/studio/KICAD.md.
 │   ├── build.mjs         Entry point: sorts content/ into pages and files, renders, checks.
 │   ├── markdown.mjs      Front matter; Markdown to sections, anchors and "Jump to";
 │   │                     highlight.js at build time.

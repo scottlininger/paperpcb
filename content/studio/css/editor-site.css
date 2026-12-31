@@ -772,7 +772,19 @@ sl-menu sl-divider {
 
 /* Sidebar */
 .pcb-sidebar-add {
+  display: inline-flex;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--border-radius-md);
+  padding: 0.15rem;
   cursor: pointer;
+}
+
+.pcb-sidebar-add:hover {
+  color: var(--on-surface);
+  background-color: var(--surface-container-highest);
 }
 
 .pcb-component-preview sl-icon {
@@ -1227,4 +1239,185 @@ html {
   border-radius: var(--border-radius-md);
   padding: 0.3rem 0.5rem;
   outline: none;
+}
+
+/* Find a part (PartFinder.mjs): the search and its results on the left, the
+   part being looked at on the right. */
+.pcb-part-finder-dialog {
+  --width: min(64rem, 94vw);
+}
+
+.pcb-part-finder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  gap: 1.25rem;
+  height: min(34rem, 70vh);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.pcb-part-finder-search,
+.pcb-part-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 0;
+}
+
+.pcb-part-query,
+.pcb-part-filter {
+  font: inherit;
+  color: var(--on-surface);
+  background-color: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--border-radius-md);
+  padding: 0.5rem 0.625rem;
+}
+
+.pcb-part-query:focus,
+.pcb-part-filter:focus {
+  outline: none;
+  border-color: var(--primary-container);
+}
+
+.pcb-part-filters {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.pcb-part-filter {
+  flex: 1;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.5rem;
+}
+
+.pcb-part-status,
+.pcb-part-source {
+  font-size: 0.8rem;
+  color: var(--on-surface-variant);
+}
+
+.pcb-part-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface-container-low);
+  border-radius: var(--border-radius-md);
+}
+
+.pcb-part-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font: inherit;
+  color: var(--on-surface);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-left: 2px solid transparent;
+  padding: 0.4rem 0.625rem;
+  cursor: pointer;
+}
+
+.pcb-part-row:hover {
+  background-color: var(--surface-container-high);
+}
+
+.pcb-part-row.is-selected {
+  background-color: var(--surface-container-highest);
+  border-left-color: var(--primary-container);
+}
+
+.pcb-part-row:focus-visible {
+  outline: 2px solid var(--primary-container);
+  outline-offset: -2px;
+}
+
+.pcb-part-row-name {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.pcb-part-row-meta {
+  font-size: 0.75rem;
+  color: var(--on-surface-variant);
+}
+
+.pcb-part-picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 13rem;
+  flex-shrink: 0;
+  padding: 1rem;
+  background-color: var(--surface);
+  border-radius: var(--border-radius-md);
+}
+
+.pcb-part-picture img {
+  max-width: 100%;
+  max-height: 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pcb-part-picture img[hidden] {
+  display: none;
+}
+
+.pcb-part-name {
+  font-size: 1rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.pcb-part-where {
+  font-size: 0.8rem;
+  color: var(--primary);
+}
+
+.pcb-part-descr {
+  font-size: 0.8rem;
+  color: var(--on-surface-variant);
+  overflow-y: auto;
+  min-height: 0;
+  overflow-wrap: anywhere;
+}
+
+.pcb-part-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+}
+
+.pcb-part-fact {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.pcb-part-fact-label {
+  color: var(--on-surface-variant);
+}
+
+.pcb-part-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+.pcb-part-actions button {
+  flex: 1;
+  font-size: 0.85rem;
+  padding: 0.6rem 0.5rem;
+}
+
+.pcb-part-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  transform: none;
 }

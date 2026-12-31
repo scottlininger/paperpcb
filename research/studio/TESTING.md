@@ -1,6 +1,6 @@
 # Studio: testing
 
-Studio's tests are QUnit suites that run in the browser at http://localhost:5070/studio/tests/ (`npm run dev`). There are 250 tests with 979 assertions. The build's own tests are separate (`npm test`), and so are the database rules' (`npm run test:emulator`).
+Studio's tests are QUnit suites that run in the browser at http://localhost:5070/studio/tests/ (`npm run dev`). There are 279 tests with 1109 assertions. The build's own tests are separate (`npm test`), and so are the database rules' (`npm run test:emulator`).
 
 ## How the page works
 
