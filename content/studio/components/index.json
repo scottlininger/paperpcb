@@ -1,0 +1,9 @@
+[
+  { "id": "res-0603", "name": "Resistor 0603", "meta": "Passive", "icon": "horizontal_rule", "category": "standard", "file": "passive/res-0603.json" },
+  { "id": "usb-c", "name": "USB-C", "meta": "Connector", "icon": "input", "category": "standard", "file": "connector/usb-c.json" },
+  { "id": "screw-post", "name": "Screw Post", "meta": "Mechanical", "icon": "settings", "category": "standard", "file": "mechanical/screw-post.json" },
+  { "id": "rotate-free", "name": "Free Rotate Example", "meta": "Demo", "icon": "rotate_right", "category": "standard", "file": "misc/rotate-free.json" },
+  { "id": "rotate-none", "name": "No Rotate Example", "meta": "Demo", "icon": "rotate_right", "category": "standard", "file": "misc/rotate-none.json" },
+  { "id": "rotate-90", "name": "90° Rotate Example", "meta": "Demo", "icon": "rotate_right", "category": "standard", "file": "misc/rotate-90.json" },
+  { "id": "rotate-45", "name": "45° Rotate Example", "meta": "Demo", "icon": "rotate_right", "category": "standard", "file": "misc/rotate-45.json" }
+]

@@ -1,0 +1,864 @@
+:root {
+  --surface-bright: #363942;
+  --surface: #10131b;
+  --surface-container: #1c1f28;
+  --surface-container-low: #181b24;
+  --surface-container-lowest: #0b0e16;
+  --surface-container-high: #272a32;
+  --surface-container-highest: #32353d;
+  --primary: #dab9ff;
+  --primary-container: #b290d9;
+  --on-primary: #3f2162;
+  --secondary: #d1c0e1;
+  --on-surface: #e0e2ed;
+  --on-surface-variant: #ccc3d0;
+  --outline: #968e9a;
+  --outline-variant: #4a454f;
+  --error: #ffb4ab;
+  --tertiary: #cccb68;
+
+  --border-radius-sm: 0.125rem;
+  --border-radius-md: 0.25rem;
+  --border-radius-lg: 0.5rem;
+  --border-radius-full: 0.75rem;
+  --border-radius-pill: 9999px;
+
+  --header-height: 56px;
+  --menubar-height: 40px;
+  --pcb-sidebar-width: 250px;
+
+  --sl-color-primary-500: var(--primary-container);
+  --sl-color-primary-600: var(--primary);
+  --sl-input-background-color: var(--surface-container-low);
+  --sl-panel-background-color: var(--surface-container);
+  --sl-border-radius-medium: var(--border-radius-md);
+  --sl-button-font-size-medium: 0.95rem;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--surface);
+  color: var(--on-surface);
+  font-size: 1.125rem;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input, textarea, [contenteditable] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* App Shell */
+.pcb-app-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.pcb-content-wrapper {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+/* Header */
+.pcb-header {
+  height: var(--header-height);
+  background-color: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  border-bottom: 1px solid rgba(150, 142, 154, 0.1);
+  z-index: 50;
+}
+
+.pcb-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.pcb-logo {
+  height: 1.75rem;
+  width: auto;
+  display: block;
+}
+
+.pcb-project-name {
+  color: var(--on-surface-variant);
+  font-weight: 500;
+  font-family: inherit;
+  font-size: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--border-radius-md);
+  padding: 0.15rem 0.4rem;
+  outline: none;
+  min-width: 6rem;
+}
+
+.pcb-project-name:hover {
+  border-color: var(--outline-variant);
+}
+
+.pcb-project-name:focus {
+  border-color: var(--primary);
+  color: var(--on-surface);
+  background-color: var(--surface-container-high);
+}
+
+.pcb-header-divider {
+  height: 1rem;
+  width: 1px;
+  background-color: var(--outline-variant);
+  opacity: 0.3;
+}
+
+.pcb-header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.pcb-header-right sl-button::part(label) {
+  font-size: 0.85rem;
+}
+
+.pcb-header-account {
+  cursor: pointer;
+  color: var(--on-surface-variant);
+  font-size: 2rem;
+}
+
+/* Pill + primary button variants */
+sl-button[pill]::part(base) {
+  border-radius: var(--border-radius-pill);
+}
+
+sl-button.pcb-primary::part(base) {
+  background: linear-gradient(135deg, var(--primary), var(--primary-container));
+  border: none;
+  color: var(--on-primary);
+}
+
+sl-button.pcb-primary::part(label) {
+  font-weight: 600;
+}
+
+/* Menu Bar */
+.pcb-menubar {
+  height: var(--menubar-height);
+  background-color: var(--surface-container);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  border-bottom: 1px solid rgba(150, 142, 154, 0.1);
+  position: relative;
+}
+
+.pcb-menu-items {
+  display: flex;
+  gap: 0;
+}
+
+.pcb-menu-item-btn::part(base) {
+  background: none;
+  border: none;
+  color: var(--on-surface);
+  padding: 0;
+  font-size: 0.9rem;
+  min-height: auto;
+}
+
+.pcb-menu-item-btn::part(label) {
+  padding: 0.3rem 0.75rem;
+}
+
+.pcb-menu-item-btn::part(base):hover {
+  color: var(--primary);
+}
+
+.dropdown-trigger-custom::part(base) {
+  background-color: var(--surface-container-highest);
+  color: var(--primary);
+  border: none;
+}
+
+/* Main Work Area */
+.pcb-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Canvas Area */
+.pcb-canvas {
+  /* These four vars are written from EditorSite._syncGrid() on every
+     Fabric render so the dot grid tracks the viewport transform. */
+  --pcb-grid-size: 24px;
+  --pcb-grid-offset-x: 0px;
+  --pcb-grid-offset-y: 0px;
+  --pcb-grid-opacity: 1;
+  --pcb-grid-dot-radius: 0.75px;
+
+  flex: 1;
+  position: relative;
+  background-color: var(--surface-container-lowest);
+  background-image: radial-gradient(
+    rgba(150, 142, 154, calc(0.2 * var(--pcb-grid-opacity))) var(--pcb-grid-dot-radius),
+    transparent var(--pcb-grid-dot-radius)
+  );
+  background-size: var(--pcb-grid-size) var(--pcb-grid-size);
+  background-position: var(--pcb-grid-offset-x) var(--pcb-grid-offset-y);
+  overflow: hidden;
+}
+
+.pcb-canvas canvas {
+  display: block;
+}
+
+.pcb-canvas-stage {
+  position: absolute;
+  inset: 0;
+}
+
+/* Floating Vertical Toolbar */
+.pcb-toolbar {
+  position: absolute;
+  left: 1.5rem;
+  top: 1.5rem;
+  background-color: rgba(50, 53, 61, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(74, 69, 79, 0.3);
+  border-radius: 30px;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+  z-index: 30;
+}
+
+.pcb-tool-button {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--border-radius-pill);
+  border: none;
+  background: none;
+  color: var(--on-surface-variant);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.1s;
+}
+
+.pcb-tool-button:hover {
+  background-color: rgba(178, 144, 217, 0.1);
+  color: var(--on-surface);
+  transform: translateY(-1px);
+}
+
+.pcb-tool-button.active {
+  background-color: rgba(178, 144, 217, 0.2);
+  color: var(--primary);
+}
+
+.pcb-tool-button sl-icon {
+  font-size: 22px;
+}
+
+.pcb-toolbar-divider {
+  width: 24px;
+  height: 1px;
+  background-color: var(--primary);
+  align-self: center;
+  margin: 0.25rem 0;
+  opacity: 0.4;
+}
+
+/* Toolbar tooltips — match the dark surface palette. sl-tooltip's host
+   is display:contents, so the wrapped button stays the flex item and
+   toolbar layout is unaffected. */
+sl-tooltip {
+  --sl-tooltip-background-color: var(--surface-container-highest);
+  --sl-tooltip-color: var(--on-surface);
+  --sl-tooltip-border-radius: var(--border-radius-md);
+  --sl-tooltip-font-size: 0.8rem;
+  --sl-tooltip-padding: 0.35rem 0.6rem;
+}
+
+/* Settings modal body */
+.pcb-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.pcb-option-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pcb-option-label {
+  font-size: 0.9rem;
+  color: var(--on-surface-variant);
+  font-weight: 500;
+}
+
+/* Sidebar */
+.pcb-sidebar {
+  width: var(--pcb-sidebar-width);
+  background-color: var(--surface-container);
+  border-left: 1px solid rgba(74, 69, 79, 0.2);
+  display: flex;
+  flex-direction: column;
+  z-index: 40;
+  flex-shrink: 0;
+}
+
+.pcb-sidebar-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem .5rem;
+  min-height: 0;
+}
+
+.pcb-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: .25rem;
+  padding: 0 0.5rem;
+  color: var(--primary-container);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+}
+
+.pcb-inspector-panel {
+  position: relative;
+  height: 240px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  margin: 0 0.5rem 1rem .5rem;
+  padding: 0.85rem;
+  border-radius: var(--border-radius-md);
+  background-color: var(--surface-container-lowest);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+  color: var(--on-surface-variant);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+/* Welcome state: the PaperPCB mascot peeks in from the bottom-left,
+   sized to ~60% of the panel width and dimmed so the copy stays
+   readable. Painted via ::after with a z-index above the panel's own
+   inset-shadow background but below the (positioned) welcome text. */
+.pcb-inspector-panel.pcb-inspector-empty::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../img/paperpcb.svg') no-repeat left bottom;
+  background-size: 56% auto;
+  opacity: 0.16;
+  pointer-events: none;
+  z-index: 0;
+  right: -80px;
+  bottom: -10px;
+  transform: rotate(-65deg);
+}
+
+/* Each state swap replaces innerHTML, so the incoming node is fresh and
+   this one-shot fade re-triggers on every selection change for free. */
+@keyframes pcb-inspector-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.pcb-inspector-welcome,
+.pcb-inspector-summary {
+  animation: pcb-inspector-fade 0.36s ease-out;
+}
+
+.pcb-inspector-welcome {
+  position: relative;
+  z-index: 1;
+}
+
+.pcb-inspector-welcome-title {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--on-surface);
+}
+
+.pcb-inspector-welcome p {
+  margin: 0;
+  font-style: italic;
+}
+
+.pcb-inspector-welcome-link {
+  margin-top: 0.5em;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25em;
+}
+
+.pcb-inspector-welcome-link a,
+.pcb-inspector-welcome-link button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--primary);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.pcb-inspector-welcome-link a:hover,
+.pcb-inspector-welcome-link button:hover {
+  text-decoration: underline;
+}
+
+.pcb-inspector-summary {
+  margin: 0;
+  color: var(--on-surface);
+  font-weight: 500;
+}
+
+.pcb-inspector-component {
+  animation: pcb-inspector-fade 0.36s ease-out;
+}
+
+.pcb-inspector-title {
+  margin-bottom: 0.75rem;
+  color: var(--on-surface);
+  font-weight: 600;
+}
+
+.pcb-param-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem 0.6rem;
+  align-items: center;
+}
+
+.pcb-param-label {
+  color: var(--on-surface-variant);
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.pcb-param-control {
+  min-width: 0;
+}
+
+.pcb-convert-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.pcb-search-container {
+  margin-bottom: 0.5rem;
+  padding: 0 0.5rem;
+}
+
+sl-input.pcb-search-input::part(base) {
+  border-radius: var(--border-radius-pill);
+  border: none;
+  padding-right: 8px;
+  background-color: #000;
+}
+
+sl-input.pcb-search-input::part(prefix) {
+  padding-left: 12px;
+}
+
+.pcb-sidebar-section {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  margin-bottom: 0;
+}
+
+/* Nav-only category tab bar sitting above the search box, so it reads
+   as "search within the active category". No panels — the single
+   #pcb-components section below stays the scroll container. */
+.pcb-component-tabs {
+  flex-shrink: 0;
+  margin-bottom: 0.5rem;
+  --indicator-color: var(--primary);
+}
+
+.pcb-component-tabs::part(nav) {
+  padding: 0 0.5rem;
+}
+
+.pcb-component-tabs::part(body) {
+  display: none;
+}
+
+.pcb-component-tabs sl-tab::part(base) {
+  padding: 0.5rem 0.65rem;
+  font-size: 0.85rem;
+  color: var(--on-surface-variant);
+}
+
+.pcb-component-tabs sl-tab[active]::part(base) {
+  color: var(--primary);
+}
+
+.pcb-component-card {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--border-radius-lg);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.pcb-component-card:hover {
+  background-color: var(--surface-container-highest);
+}
+
+.pcb-component-preview {
+  width: 48px;
+  height: 48px;
+  background-color: var(--surface-container-highest);
+  border: 1px solid rgba(150, 142, 154, 0.2);
+  border-radius: var(--border-radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--on-surface-variant);
+}
+
+.pcb-component-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.pcb-component-name {
+  font-size: 0.95rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pcb-component-meta {
+  font-size: 0.75rem;
+  color: var(--on-surface-variant);
+}
+
+.pcb-component-empty {
+  padding: 1rem 0.5rem;
+  font-size: 0.85rem;
+  color: var(--on-surface-variant);
+  font-style: italic;
+}
+
+.pcb-component-card {
+  user-select: none;
+}
+
+/* Floating ghost shown while dragging a sidebar component before the
+   cursor enters the canvas. Wraps a .pcb-component-preview clone so the
+   chip reads as a 1:1 lift of the sidebar icon. Position is set in JS
+   via left/top in client coords; the transform centers it on the cursor. */
+.pcb-drag-ghost {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.12s ease-out;
+}
+
+/* Floating right-click context menu host. Positioned in client coords by
+   ContextMenu.show(); the sl-menu inside picks up the shared menu styling
+   below. */
+.pcb-context-menu-floating {
+  position: fixed;
+  z-index: 200;
+  min-width: 180px;
+}
+
+/* Shoelace menu styling overrides */
+sl-menu {
+  background-color: rgba(50, 53, 61, 0.95);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(74, 69, 79, 0.2);
+  border-radius: var(--border-radius-md);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+sl-menu sl-divider {
+  --color: var(--outline-variant);
+  --width: 1px;
+  --spacing: 0.35rem;
+}
+
+.pcb-menu-item::part(base) {
+  font-size: 0.9rem;
+  color: var(--on-surface);
+  display: flex;
+  align-items: center;
+  padding: 0.35rem 0.9rem;
+}
+
+.pcb-menu-item::part(checked-icon) {
+  display: none;
+}
+
+.pcb-menu-item::part(prefix) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: 100%;
+  margin-right: 0.75rem;
+  padding: 0;
+}
+
+.pcb-menu-item sl-icon[slot="prefix"] {
+  font-size: 0.825rem;
+}
+
+
+.pcb-menu-item::part(label) {
+  padding: 0;
+}
+
+.pcb-menu-item::part(suffix) {
+  margin-left: auto;
+  padding-right: 0;
+}
+
+.pcb-menu-item::part(submenu-icon) {
+  display: none;
+}
+
+.pcb-menu-item::part(base):hover,
+.pcb-menu-item:focus::part(base),
+.pcb-menu-item:focus-within::part(base) {
+  background-color: var(--surface-bright);
+  color: var(--on-surface);
+}
+
+.pcb-menu-item.danger:focus::part(base),
+.pcb-menu-item.danger:focus-within::part(base) {
+  color: var(--error);
+}
+
+.pcb-menu-item.danger::part(base) {
+  color: var(--error);
+}
+
+.pcb-menu-shortcut {
+  padding-left: 2rem;
+  color: var(--on-surface-variant);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  opacity: 0.5;
+}
+
+/* Settings modal controls */
+.pcb-grid-visibility {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pcb-grid-label {
+  font-size: 0.75rem;
+  color: var(--on-surface-variant);
+}
+
+.pcb-grid-visibility sl-icon {
+  color: var(--primary);
+}
+
+.pcb-reset-view-btn {
+  width: 100%;
+}
+
+/* Sidebar */
+.pcb-sidebar-add {
+  cursor: pointer;
+}
+
+.pcb-component-preview sl-icon {
+  font-size: 1.4rem;
+}
+
+/* Toast stack (Shoelace appends .sl-toast-stack to <body>). Re-anchored
+   to the top-right of the design area: below the header + menu bar, and
+   inset from the right edge by the sidebar width
+   (--pcb-sidebar-width) plus a gutter so it never sits over the
+   sidebar. Box shrinks to the alert's own width. */
+.sl-toast-stack {
+  left: auto;
+  transform: none;
+  top: calc(var(--header-height) + var(--menubar-height) + 0.75rem);
+  right: calc(var(--pcb-sidebar-width) + 1rem);
+  inset-inline-end: calc(var(--pcb-sidebar-width) + 1rem);
+  width: max-content;
+  max-width: 90vw;
+}
+
+.sl-toast-stack sl-alert::part(base) {
+  background-color: var(--surface-container-high);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--border-radius-md);
+  color: var(--on-surface);
+}
+.sl-toast-stack sl-alert::part(icon),
+.sl-toast-stack sl-alert::part(message) {
+  padding: 0.4rem 0.5rem;
+}
+.sl-toast-stack sl-alert::part(close-button) {
+  padding: 0 0.4rem;
+}
+.sl-toast-stack sl-alert::part(icon) {
+  color: var(--primary);
+}
+
+/* Modal dialog (sl-dialog wrapper). Maps Shoelace's parts onto our surface
+   tokens so dialogs feel native to the dark palette. */
+.pcb-modal::part(panel) {
+  background-color: var(--surface-container);
+  border: none;
+  border-radius: var(--border-radius-full);
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  color: var(--on-surface);
+}
+.pcb-modal::part(overlay) {
+  background-color: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+}
+.pcb-modal::part(header) {
+  background-color: var(--surface-container-high);
+  border-bottom: 1px solid rgba(74, 69, 79, 0.1);
+}
+.pcb-modal::part(title) {
+  color: var(--primary-container);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.pcb-modal::part(close-button) {
+  color: var(--on-surface-variant);
+}
+.pcb-modal::part(body) {
+  color: var(--on-surface);
+}
+/* Shoelace's theme zeroes margins on slotted text. Put browser defaults
+   back so plain <h1>/<p>/<hr>/<a> inside modal content lays out naturally. */
+.pcb-modal h1 { margin: 0.5em 0; }
+.pcb-modal p  { margin: 1em 0; }
+.pcb-modal hr { margin: 1em 0; border: 0; border-top: 1px solid var(--outline-variant); }
+.pcb-modal a  { color: var(--primary); }
+
+/* Keyboard Shortcuts table — 3-column flow inside a widened panel */
+.pcb-modal:has(.pcb-shortcuts) {
+  --width: 28rem;
+}
+
+/* Settings has only a few short rows — keep the panel snug */
+.pcb-modal:has(.pcb-settings) {
+  --width: 22rem;
+}
+
+/* Video dialog: wide panel, edge-to-edge 16:9 iframe (no body padding) */
+.pcb-modal:has(.pcb-video-modal) {
+  --width: 48rem;
+}
+.pcb-video-dialog::part(body) {
+  padding: 0;
+}
+.pcb-video-modal {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  background-color: #000;
+}
+.pcb-video-modal iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.pcb-shortcuts {
+  column-count: 2;
+  column-gap: 3rem;
+}
+.pcb-shortcuts-group {
+  break-inside: avoid;
+  margin-bottom: 1rem;
+}
+.pcb-shortcuts-group:last-child {
+  margin-bottom: 0;
+}
+.pcb-shortcuts-heading {
+  margin: 0 0 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--primary);
+}
+.pcb-shortcuts-heading:first-child {
+  margin-top: 0;
+}
+.pcb-shortcuts-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.pcb-shortcuts-label {
+  padding: 0.15rem 0.5rem 0.15rem 0;
+  color: var(--on-surface);
+}
+.pcb-shortcuts-key {
+  padding: 0.15rem 0;
+  text-align: right;
+  white-space: nowrap;
+}
+.pcb-shortcuts-key kbd {
+  display: inline-block;
+  min-width: 40px;
+  text-align: center;
+  background-color: var(--surface-container-high);
+  color: var(--on-surface);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--border-radius-sm);
+  padding: 0.1rem 0.45rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+

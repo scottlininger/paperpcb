@@ -1,0 +1,17 @@
+{
+  "name": "Resistor 0603",
+  "meta": "Passive",
+  "rotationSnap": 90,
+  "image": { "src": "../assets/res-0603/body.png", "w": 1.6, "h": 0.8 },
+  "pins": [
+    { "key": "1", "x": -0.8, "y": 0, "d": 0.9 },
+    { "key": "2", "x": 0.8, "y": 0, "d": 0.9 }
+  ],
+  "params": [
+    { "key": "value", "type": "text", "default": "10k", "label": "Value" },
+    { "key": "qty", "type": "integer", "default": 1, "label": "Qty" }
+  ],
+  "labels": [
+    { "x": 0, "y": -1.0, "text": "${value}", "fontSize": 0.8 }
+  ]
+}

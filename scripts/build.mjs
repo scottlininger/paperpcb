@@ -50,9 +50,10 @@ async function walk(dir) {
 
 /**
  * Folders in content/ the build copies without reading: nothing in them is
- * a page, and their links aren't checked (research/STRUCTURE.md "tools/").
+ * a page, and their links aren't checked (research/STRUCTURE.md "tools/"
+ * and "studio/").
  */
-const RAW_FOLDERS = ['tools/'];
+const RAW_FOLDERS = ['tools/', 'studio/'];
 
 /**
  * Whether a file in content/ is a page: any .md or .ejs, and an .html only

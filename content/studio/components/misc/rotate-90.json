@@ -1,0 +1,10 @@
+{
+  "name": "90° Rotate Example",
+  "meta": "Demo",
+  "rotationSnap": 90,
+  "image": { "src": "../assets/rotate-demo/arrow.svg", "w": 8, "h": 4 },
+  "origin": { "x": 0, "y": -2 },
+  "pins": [ { "key": "1", "x": -3, "y": 0, "d": 0.6 } ],
+  "params": [ { "key": "tag", "type": "text", "default": "R90", "label": "Tag" } ],
+  "labels": [ { "x": 0, "y": 0, "text": "${tag}", "fontSize": 1 } ]
+}

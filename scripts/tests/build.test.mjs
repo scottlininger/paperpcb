@@ -29,6 +29,11 @@ test('nothing in tools/ is a page, whatever it is', () => {
   assert.equal(isPage('tools/demo/page.ejs', ''), false);
 });
 
+test('nothing in studio/ is a page, whatever it is', () => {
+  assert.equal(isPage('studio/index.html', FRONT_MATTER), false);
+  assert.equal(isPage('studio/components/README.md', '# parts'), false);
+});
+
 test('a folder that only starts with "tools" is not raw', () => {
   assert.equal(isPage('toolshed/index.md', ''), true);
 });

@@ -8,7 +8,8 @@ Draw a board in KiCad, EasyEDA or Photoshop, and PaperPCB turns it into files a 
 
 * `content/`: the site: the landing page, the docs (Markdown), and the tools. A short Node script builds it into `www/`, which Firebase Hosting serves.
 * `scripts/`, `layouts/`, `nav.mjs`: the build, its page layouts, and the navigation.
-* `content/tools/`: quick proofs of concept, deployed as they are ([README](content/tools/README.md)). `PcbMaker/` reads Gerber zips and PSDs and exports each layer as SVG, PNG, STL or STEP; it's becoming PaperPCB Studio.
+* `content/studio/`: PaperPCB Studio, the board editor, at `/studio/`.
+* `content/tools/`: quick proofs of concept, deployed as they are ([README](content/tools/README.md)). `PcbMaker/` reads Gerber zips and PSDs and exports each layer as SVG, PNG, STL or STEP. PaperPCB Studio's import and export will be built from it.
 * `research/`: the plan and the notes on how the project is built, with source artwork in `research/design/`.
 
 It's early: most of the docs are still to be written. What's next is in `research/PLAN.md`, and how the repo is laid out in `research/STRUCTURE.md`.

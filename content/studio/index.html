@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html class="sl-theme-dark" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PaperPCB Editor</title>
+  <link rel="icon" type="image/svg+xml" href="img/paperpcb.svg">
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.12.0/dist/themes/dark.css" rel="stylesheet">
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.12.0/cdn/shoelace-autoloader.js"></script>
+
+  <link href="./css/editor-site.css" rel="stylesheet">
+
+  <style>
+    html, body {
+      background-color: #10131b;
+      margin: 0;
+    }
+    .pcb-boot-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: #10131b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.25s ease-out;
+    }
+    .pcb-boot-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .pcb-boot-spinner {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(178, 144, 217, 0.15);
+      border-top-color: #b290d9;
+      animation: pcb-boot-spin 0.9s linear infinite;
+    }
+    @keyframes pcb-boot-spin { to { transform: rotate(360deg); } }
+  </style>
+
+  <script type="module">
+    // Register icon libraries before any <sl-icon> is parsed, so the first
+    // paint resolves names against Material Symbols (not Shoelace's
+    // built-in Bootstrap default). See src/mjs/icons.mjs.
+    import './mjs/icons.mjs';
+    import EditorSite from './mjs/EditorSite.mjs';
+    window.site = new EditorSite();
+  </script>
+</head>
+<body>
+  <div class="pcb-boot-overlay" id="pcb-boot">
+    <div class="pcb-boot-spinner"></div>
+  </div>
+</body>
+</html>

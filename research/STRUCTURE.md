@@ -56,6 +56,8 @@ paperpcb/
 │   │   ├── machines/index.md             → /docs/machines
 │   │   ├── materials/vinyl.md            → /docs/materials/vinyl
 │   │   └── …
+│   ├── studio/           → /studio/      Studio, the board editor, copied as it is
+│   │                     (research/studio/ARCHITECTURE.md). Its tests are at /studio/tests/.
 │   ├── tools/            → /tools/…      Proofs of concept, copied as they are.
 │   ├── css/              pico.base.css, pico.violet.colors.css (every color), docs.css,
 │   │                     landings.css, and site.css (our own additions).
@@ -82,7 +84,8 @@ paperpcb/
 
 - **A page has no `.html` and no slash after it**: `/docs`, `/docs/machines`, `/docs/materials/vinyl`. Firebase's `cleanUrls` drops the `.html`.
 - **A folder's index page is written beside the folder**, not in it: `content/docs/index.md` becomes `www/docs.html`, and `content/docs/machines/index.md` becomes `www/docs/machines.html`. That is what lets Firebase serve it at `/docs` with no slash while raw folders keep theirs.
-- **A raw folder keeps its `index.html` and its slash**: `/tools/PcbMaker/`. Its relative links (`pcb-maker.js`) need the slash to resolve inside the folder.
+- **A raw folder keeps its `index.html` and its slash**: `/tools/PcbMaker/`, `/studio/`. Its relative links (`pcb-maker.js`, `./css/editor-site.css`) need the slash to resolve inside the folder.
+- **Studio's address typed without the slash is sent on with it** (`/studio` to `/studio/`, `/studio/tests` to `/studio/tests/`), by a redirect in `firebase.json`. Without it Firebase serves the page at `/studio` and every relative link in it breaks.
 - **A docs address typed with a slash is sent on without it** (`/docs/` to `/docs`), by a redirect in `firebase.json`.
 - Why not `trailingSlash: false`: it strips the slash from raw folders too, and every relative link in a tool breaks.
 
@@ -109,6 +112,10 @@ A docs page's chapter, title and previous/next links come from it.
 ## Drafts
 
 `nav.mjs` lists every page the docs are meant to have, as a work list. A page that isn't written yet exists anyway, with `draft: true` in its front matter and a line that says it's coming soon. To write one, replace the line and take `draft: true` out.
+
+## studio/
+
+`content/studio/` is Studio. The build copies the folder as it is, like `tools/`: nothing in it is a page and its links aren't checked. The browser loads its source modules directly, so `firebase.json` serves everything under `/studio/` with `Cache-Control: no-cache`, and an edit shows on the next load.
 
 ## tools/
 

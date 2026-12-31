@@ -12,6 +12,7 @@
 const nav = {
   /** The links across the top of every page. */
   header: [
+    { label: 'Studio', path: '/studio/' },
     { label: 'Docs', path: '/docs' },
   ],
 

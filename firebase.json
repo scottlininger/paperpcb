@@ -15,6 +15,11 @@
         "regex": "^/(?P<page>docs(/.*)?)/$",
         "destination": "/:page",
         "type": 301
+      },
+      {
+        "regex": "^/(?P<folder>studio(/tests)?)$",
+        "destination": "/:folder/",
+        "type": 301
       }
     ],
     "headers": [
@@ -24,6 +29,15 @@
           {
             "key": "X-Robots-Tag",
             "value": "noindex, nofollow"
+          }
+        ]
+      },
+      {
+        "source": "/studio/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
           }
         ]
       },

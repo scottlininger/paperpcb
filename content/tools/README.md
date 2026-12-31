@@ -10,5 +10,5 @@ Quick, rough proofs of concept: things Scott builds or tries by hand before they
 
 ## What's here
 
-* `PcbMaker/`: reads a Gerber zip or a PSD and exports each layer as SVG, PNG, STL or STEP. The start of PaperPCB Studio.
+* `PcbMaker/`: reads a Gerber zip or a PSD and exports each layer as SVG, PNG, STL or STEP. Studio's import and export are built from copies of its parsers.
 * `CricutTest/`: cutting tests, with a sample board's layers as SVG, PNG and PSD.

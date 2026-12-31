@@ -1,0 +1,13 @@
+{
+  "name": "Screw Post",
+  "meta": "Mechanical",
+  "rotationSnap": 90,
+  "builder": "ScrewPost",
+  "params": [
+    { "key": "outerDiameter", "type": "length", "default": 6, "label": "Outer Diameter" },
+    { "key": "holeDiameter", "type": "length", "default": 2.2, "label": "Hole Diameter" },
+    { "key": "threaded", "type": "boolean", "default": true, "label": "Threaded" },
+    { "key": "finish", "type": "enum", "default": "black", "label": "Finish",
+      "options": ["black", "silver"] }
+  ]
+}

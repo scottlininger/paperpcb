@@ -1,0 +1,10 @@
+{
+  "name": "45° Rotate Example",
+  "meta": "Demo",
+  "rotationSnap": 45,
+  "image": { "src": "../assets/rotate-demo/arrow.svg", "w": 8, "h": 4 },
+  "origin": { "x": -4, "y": 0 },
+  "pins": [ { "key": "1", "x": -3, "y": 0, "d": 0.6 } ],
+  "params": [],
+  "labels": []
+}

@@ -1,0 +1,194 @@
+# Studio: architecture
+
+How the board editor at `/studio/` is put together, and how to add to it. What each word means is in [VOCAB.md](../VOCAB.md); the parts library is in [COMPONENTS.md](COMPONENTS.md), traces in [TRACES.md](TRACES.md), the look in [UI.md](UI.md), the tests in [TESTING.md](TESTING.md).
+
+Studio was brought in as a working prototype and has not yet been brought into line with `CLAUDE.md`'s code style. Where it differs is listed under "Not yet in line" below.
+
+## The files
+
+```
+content/studio/
+├── index.html            Loads Shoelace, the stylesheet and icons.mjs, then creates EditorSite.
+├── css/editor-site.css   Every style, on semantic .pcb-* class names. Variables at :root.
+├── img/                  The logo.
+├── components/           The parts library: index.json and one JSON file per part (COMPONENTS.md).
+├── tests/                The QUnit suites and their runner (TESTING.md).
+└── mjs/
+    ├── EditorSite.mjs    The top-level class. init() writes the DOM and wires everything.
+    ├── menus.mjs         The menus, as data: File, Edit, View, Insert, Help.
+    ├── tools.mjs         The toolbar, as an ordered map of id to tool class.
+    ├── layers.mjs        The order objects are drawn in: components, then traces.
+    ├── units.mjs         Millimetres, inches and the grid.
+    ├── icons.mjs         Registers the icon sets with Shoelace.
+    ├── InputManager.mjs  Parses shortcuts and routes keys and canvas pointer events.
+    ├── CommandStack.mjs  Undo and redo.
+    ├── BondRegistry.mjs  Which trace is attached to which pin (TRACES.md).
+    ├── Clipboard.mjs     Copy, cut and paste.
+    ├── ComponentLibrary.mjs, DragController.mjs, ConvertToComponent.mjs, KicadImport.mjs
+    │                     The parts library, dragging a part in, making one, importing one.
+    ├── Inspector.mjs     The panel that shows and edits the selection.
+    ├── ContextMenu.mjs, Modal.mjs, AboutModal.mjs, SettingsModal.mjs,
+    │   ShortcutsModal.mjs, VideoModal.mjs
+    ├── lengthInput.mjs, formatShortcut.mjs
+    ├── entities/         Entity.mjs and its kinds: Pin, Trace, Component, RasterImage, Text.
+    │   ├── registry.mjs  kind to class; adopt() re-binds an entity after paste or load.
+    │   └── component/    Builds a part's definition and its group.
+    └── tools/            Tool.mjs and one file per tool.
+```
+
+## The site object
+
+`EditorSite` is the app. Every manager and tool is made with `new Thing({ site })` and reaches shared state through it: `site.fabric` (the canvas), `site.Fabric` (the library), `site.commandStack`, `site.tools`, `site.currentTool`, `site.bondRegistry`, `site.inspector`.
+
+`site.ready` is the promise `init()` returns. The tests wait on it.
+
+## Data-driven UI
+
+Menus, tools and parts are plain data, rendered once. To add a menu item or a part, edit the data: no HTML is written by hand.
+
+## Millimetres
+
+The native unit is the millimetre. The canvas is mounted with a viewport transform whose base scale is `PX_PER_MM` (`units.mjs`), so every coordinate a tool sees (`rect.left`, `getPointer()`, `width`, `fontSize`) is already in millimetres. Zoom composes on top of that base scale, and Reset View returns to it, not to the identity transform.
+
+What a person sees (mm or inches) is separate: `site.setDisplayUnit('mm' | 'in')`. Storage is always millimetres.
+
+## The grid
+
+The grid step is `DEFAULT_GRID_MM` (2.54 mm) and lives on the site. Everything that snaps goes through `site.snapValue`, `site.snapPoint` or `site.snapDelta`: placing a pin or a box, moving and scaling in the Select tool, paste, and dropping a part.
+
+A tool that wants a different step while it is current sets it in its lifecycle hooks, and clears it with `null`:
+
+```js
+activate()   { this.site.setGridSnapOverrideMm(DEFAULT_GRID_MM / 2); }
+deactivate() { this.site.setGridSnapOverrideMm(null); }
+```
+
+## Tools
+
+One file per tool in `mjs/tools/`, extending `Tool`, with its `id`, `label`, `icon` and `shortcut` set in the constructor. The toolbar renders `tools.mjs` in order.
+
+To add one:
+
+1. Create `mjs/tools/FooTool.mjs`:
+   ```js
+   import Tool from './Tool.mjs';
+   export default class FooTool extends Tool {
+     constructor(opts) {
+       super(opts);
+       this.id = 'foo';
+       this.label = 'Foo';
+       this.icon = 'foo_icon';        // a Material Symbols Outlined name
+       this.shortcut = 'F';           // or ['F', 'Ctrl+F']
+     }
+     activate()        {}
+     deactivate()      {}             // clean up any drag in flight
+     onMouseDown(opts) {}             // opts.e, opts.target
+     onMouseMove(opts) {}
+     onMouseUp(opts)   {}
+     onKeyDown(e)      {}             // Delete, Escape: keys that aren't shortcuts
+   }
+   ```
+2. Add it to `mjs/tools.mjs`.
+
+A tool that fires once and doesn't become the current tool (Undo, Redo) sets `momentary = true` and overrides `perform()`.
+
+### Service tools
+
+Zoom and Pan react to gestures (wheel, pinch, spacebar-drag, middle mouse, two fingers) whatever tool is current. They live in `mjs/tools/` but are not in `tools.mjs` and do not extend `Tool`: `EditorSite.init()` creates them as `site.zoom` and `site.pan`, and `InputManager` sends them gesture events alongside the pointer events it sends the current tool.
+
+Traces are not a tool either: with Select current, dragging from one pin to another lays a trace (TRACES.md).
+
+## Shortcuts
+
+A shortcut is a short string, `'V'` or `'Ctrl+Shift+Z'`, or an array of them. `InputManager` parses them once at startup. `Ctrl` also matches `Cmd` on a Mac. Shortcuts are ignored while the focus is in an input.
+
+## Menus
+
+`mjs/menus.mjs`. Each entry is `{ label, icon, shortcut?, action?, enabled? }` under its menu's `items`. With no `action` it logs its label. `{ separator: true }` is a divider. `enabled(site)` greys the item out when it returns false.
+
+```js
+DoThing: {
+  label: 'Do Thing',
+  icon: 'settings',
+  shortcut: 'Ctrl+Shift+D',
+  action: (site) => site.doThing(),
+},
+```
+
+## Commands
+
+Everything a person would expect Ctrl+Z to undo goes through the command stack. A tool applies its change, then pushes the pair that reverses and repeats it:
+
+```js
+site.commandStack.push({
+  label: 'Rotate 90°',
+  do:   () => apply(newState),
+  undo: () => apply(oldState),
+});
+```
+
+The change has already happened when the command is pushed, so `do()` runs only on redo. Keep it idempotent.
+
+## Entities
+
+Anything on the canvas that is part of the board (a pin, a trace, a part, an image, a text) is an `Entity` that owns a Fabric shape. It is composition, not inheritance: the shape points back at its entity (`shape.entity`), and the entity's data lives on the shape as `shape.data = { kind, ...attrs }`, which is what survives copy, paste, save and load.
+
+* **`entities/Entity.mjs`**: the base class. A subclass declares `static kind`, builds its shape in the constructor and calls `_bindShape(shape)`. The default `applyControlPolicy()` locks scaling and rotation and hides every handle, which is right for fixed-size things.
+* **`entities/registry.mjs`**: `register(kind, Class)` and `adopt(shape, site)`. After a paste or a load, Fabric rebuilds the shapes and `adopt` wraps each one in its entity again.
+
+To add a kind:
+
+1. Subclass `Entity`, with a static `adopt`:
+   ```js
+   export default class Capacitor extends Entity {
+     static kind = 'capacitor';
+     constructor({ site, Fabric, x, y, data = {} }) {
+       super({ site, data: { value: '0.1uF', ...data } });
+       this._bindShape(new Fabric.Rect({ /* ... */ }));
+       this.applyControlPolicy();
+     }
+     static adopt(shape, site) {
+       const inst = Object.create(Capacitor.prototype);
+       inst.site = site;
+       inst.data = shape.data ?? { kind: 'capacitor' };
+       inst._bindShape(shape);
+       inst.applyControlPolicy();
+       return inst;
+     }
+   }
+   register(Capacitor.kind, Capacitor);
+   ```
+2. Build a tool that creates it (`PinTool.mjs` is the model) and add the tool to `tools.mjs`.
+3. Leave `Clipboard.mjs` alone: it already keeps `data` and calls `adopt`.
+
+`adopt` skips the constructor on purpose, because the shape already exists. It assigns fields directly: an ES6 class constructor cannot be called without `new`.
+
+## Layers
+
+Fabric draws objects in the order of its list. Each object has a layer (`data.layer`, `components` when absent), and `site.restackByLayer()` keeps the list sorted by `LAYER_ORDER` (`layers.mjs`): `components`, `backTraces`, `frontTraces`. Traces are on `backTraces`, so they always draw above parts. `frontTraces` is reserved and nothing produces it yet.
+
+## The file
+
+File ▸ Save downloads `{name}.paperpcb.json`, and File ▸ Open reads one back:
+
+```js
+{ format: 'paperpcb', version: 2, unit: 'mm', objects: [ /* each canvas object, with its data */ ] }
+```
+
+The file is self-contained. A placed part carries its whole definition with its image embedded as a data URL, and a pasted image keeps its bitmap the same way, so a file opens with no library. Opening a file starts a clean undo history. Version 2 is when traces became pin-to-pin: an older file opens, and its traces are dropped.
+
+## What works, and what is only drawn
+
+* **Works**: the Select, Box, Pin and Text tools, undo and redo; group and ungroup; copy, cut and paste; the parts library, with drag onto the canvas, the Inspector's parameters, Convert to Component and Import KiCad; smart traces; pasting a PNG or JPEG from the system clipboard (sized at 300 DPI); the grid and its snap; zoom by wheel, pinch and Ctrl +, - and 0; Settings (grid snap, units, Reset View); save to and open from a file.
+* **Only drawn**: Share, Export and the account avatar in the header; the Grid Visibility toggle; the sidebar's view toggles. The Text tool drops a text but doesn't start editing it.
+
+## Not yet in line
+
+Where Studio differs from `CLAUDE.md`'s code style, until it is conformed:
+
+* Third-party code is imported where it is used (Fabric in `EditorSite.mjs`, Shoelace in the page), not through one `deps.mjs`.
+* The page sets `window.site = new EditorSite()`, and the constructor starts the app.
+* "PaperPCB" is a literal.
+* Element ids are kebab-case (`pcb-boot`).
+* The page has an inline `<style>` block for the boot overlay.
+* The DOM is written with `innerHTML` templates, some of which include names that come from a file.

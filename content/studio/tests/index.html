@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<!--
+
+  Studio test suite.
+
+  Open this page through the Firebase emulator the user already runs:
+      http://localhost:5070/studio/tests/
+
+  ## Adding a new suite
+
+  1. Copy one of the existing *Tests.mjs modules in this folder.
+  2. Add a dynamic import for it in the <script type="module"> block at the
+     bottom of this file.
+  3. Refresh the page.
+
+  Common helpers live alongside this file:
+    - host.mjs  — accessors for the live editor running in the iframe
+    - sim.mjs   — keyboard + mouse simulation against the iframe
+
+  ## Architecture
+
+  This page is itself the top window — but the editor expects to own
+  document.body. We mount it inside a hidden iframe and drive it from the
+  parent. That way:
+
+    - EditorSite._renderShell() writes into its own document, not ours.
+    - InputManager's document/window listeners scope to the iframe.
+    - Real Fabric runs against a real canvas. No mocks.
+
+  QUnit is held with autostart=false until the iframe signals readiness
+  via `site.ready`. Test modules are dynamic-imported afterwards so they
+  never see a half-booted editor.
+
+-->
+<meta charset="utf-8">
+<title>PaperPCB Studio: tests</title>
+<link rel="stylesheet" href="https://code.jquery.com/qunit/qunit-2.19.4.css">
+<style>
+  /* Keep the editor frame off-screen but still loadable. Use a real-ish
+     size so layout-dependent code (canvas resize, etc.) has room. */
+  #editorFrame {
+    position: absolute;
+    width: 1280px;
+    height: 800px;
+    border: 0;
+    left: -9999px;
+    top: -9999px;
+  }
+</style>
+<body>
+  <div id="qunit"></div>
+  <div id="qunit-fixture"></div>
+  <iframe id="editorFrame" src="../"></iframe>
+  <script src="https://code.jquery.com/qunit/qunit-2.19.4.js"></script>
+  <script>
+    // Hold QUnit until the editor inside the iframe finishes booting. The
+    // module script below flips it back on after site.ready resolves.
+    QUnit.config.autostart = false;
+
+    /**
+     * Wrap an async test body so individual tests don't have to juggle
+     * assert.async() bookkeeping themselves.
+     */
+    QUnit.testWithAwait = function(testName, testFunc) {
+      QUnit.test(testName, async assert => {
+        const done = assert.async();
+        try {
+          await testFunc(assert);
+        } finally {
+          done();
+        }
+      });
+    };
+
+    /**
+     * Asserts whether two numbers (or equal-length numeric arrays) are
+     * equal within some tolerance. mm-space math has float noise; this is
+     * the cheap way to keep tests from flapping on rounding.
+     *
+     * Default tolerance: 1e-3 mm (one micrometre). Override with
+     * `{tolerance: N}` if a test needs more or less.
+     */
+    QUnit.almostEqual = function(assert, a, b, description, opt_settings) {
+      const settings = opt_settings || {};
+      const tolerance = settings.tolerance != null ? settings.tolerance : 1e-3;
+
+      if (Array.isArray(a) || Array.isArray(b)) {
+        if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) {
+          assert.deepEqual(a, b, description);
+          return;
+        }
+        let allMatch = true;
+        for (let i = 0; i < a.length; i++) {
+          if (!(Math.abs(a[i] - b[i]) <= tolerance)) {
+            allMatch = false;
+            break;
+          }
+        }
+        if (allMatch) assert.ok(true, description);
+        else          assert.deepEqual(a, b, description);
+        return;
+      }
+
+      if (Math.abs(a - b) <= tolerance) {
+        assert.ok(true, description);
+      } else {
+        assert.equal(a, b, description);
+      }
+    };
+  </script>
+  <script type="module">
+    // 1. Wait for the iframe document to be ready.
+    // 2. Wait for window.site to appear, then for site.ready to resolve.
+    // 3. Dynamic-import every test module.
+    // 4. Start QUnit.
+
+    const frame = document.getElementById('editorFrame');
+
+    if (!frame.contentDocument || frame.contentDocument.readyState !== 'complete') {
+      await new Promise(r => frame.addEventListener('load', r, { once: true }));
+    }
+
+    // The page's bootstrap creates window.site inline, but that runs as
+    // a module — there's a microtask gap between `load` and `window.site`
+    // being assigned. Wait the few ticks it takes.
+    const deadline = performance.now() + 5000;
+    while (!frame.contentWindow.site && performance.now() < deadline) {
+      await new Promise(r => setTimeout(r, 10));
+    }
+
+    if (!frame.contentWindow.site) {
+      document.getElementById('qunit').innerHTML =
+        '<p style="color:red;padding:1em">Editor failed to expose window.site within 5s.</p>';
+      throw new Error('window.site never appeared');
+    }
+
+    try {
+      await frame.contentWindow.site.ready;
+    } catch (err) {
+      document.getElementById('qunit').innerHTML =
+        '<p style="color:red;padding:1em">Editor boot failed: ' +
+        (err && err.message ? err.message : String(err)) + '</p>';
+      throw err;
+    }
+
+    // Cache-bust every test module on each load. ES module imports are
+    // keyed by absolute URL, so without a per-load query string the browser
+    // happily serves a stale cached module after the file is edited — easy
+    // to chase a phantom failure for an hour. Local-dev-only; ship-time
+    // builds won't go through this page.
+    const v = '?v=' + Date.now();
+    await import('./unitsTests.mjs' + v);
+    await import('./commandStackTests.mjs' + v);
+    await import('./smokeTests.mjs' + v);
+    await import('./interactionTests.mjs' + v);
+    await import('./groupingTests.mjs' + v);
+    await import('./dragControllerTests.mjs' + v);
+    await import('./pinToolTests.mjs' + v);
+    await import('./snapTests.mjs' + v);
+    await import('./smartTraceTests.mjs' + v);
+    await import('./rasterImageTests.mjs' + v);
+    await import('./componentModelTests.mjs' + v);
+    await import('./componentDragTests.mjs' + v);
+    await import('./componentPersistenceTests.mjs' + v);
+    await import('./lengthInputTests.mjs' + v);
+    await import('./componentConfigTests.mjs' + v);
+    await import('./convertToComponentTests.mjs' + v);
+    await import('./kicadImportTests.mjs' + v);
+    await import('./componentOriginTests.mjs' + v);
+    await import('./componentRotationTests.mjs' + v);
+    await import('./layerTests.mjs' + v);
+
+    QUnit.start();
+  </script>
+</body>

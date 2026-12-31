@@ -1,0 +1,9 @@
+{
+  "name": "Free Rotate Example",
+  "meta": "Demo",
+  "image": { "src": "../assets/rotate-demo/arrow.svg", "w": 8, "h": 4 },
+  "origin": { "x": -4, "y": -2 },
+  "pins": [ { "key": "1", "x": -3, "y": 0, "d": 0.6 } ],
+  "params": [],
+  "labels": []
+}

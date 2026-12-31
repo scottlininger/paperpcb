@@ -1,0 +1,16 @@
+{
+  "name": "USB-C",
+  "meta": "Connector",
+  "rotationSnap": 90,
+  "image": { "src": "../assets/usb-c/top.svg", "w": 9, "h": 7.5 },
+  "pins": [
+    { "key": "GND1", "x": -3.5, "y": 3, "d": 0.6 },
+    { "key": "GND2", "x": 3.5, "y": 3, "d": 0.6 }
+  ],
+  "params": [
+    { "key": "ref", "type": "text", "default": "J1", "label": "Reference" }
+  ],
+  "labels": [
+    { "x": 0, "y": -4.6, "text": "${ref}", "fontSize": 1.2 }
+  ]
+}
