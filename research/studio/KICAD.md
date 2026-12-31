@@ -1,6 +1,6 @@
 # KiCad parts
 
-A research spike: whether Studio's parts could come from KiCad's open footprint library. It lives on the local branch `kicad-research`. Nothing here is decided, and "Undecided" at the end lists what would have to be before any of it ships.
+Studio's parts search is built from KiCad's open footprint library. It is a prototype: "Undecided" at the end lists what has to be settled before it is finished.
 
 ## The library
 

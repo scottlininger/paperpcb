@@ -69,6 +69,6 @@ With one part selected, the Inspector shows a control per parameter. A change ca
 
 * **Convert to Component** (right-click a selection of two or more objects, or a group): everything that isn't a pin or a text is flattened into one embedded PNG, the pins and texts keep their offsets, and the result is registered under Custom, swapped in for the selection (undoable) and offered as a JSON download. Its origin is the selection's top-left. Pins are found automatically. Only flat selections are handled: no nested groups.
 * **Import KiCad** (File menu): reads a `.kicad_mod` footprint from a file. Each copper pad becomes a round pin; the body outline, the silkscreen and the pads' true shapes become a generated SVG image; the reference becomes a `${ref}` label and parameter. Its origin is the footprint's own (0, 0). How a footprint is read is in [KICAD.md](KICAD.md) "Reading a footprint".
-* **Find a part** (the + beside Components, or Insert ▸ Component…): searches KiCad's footprint library and adds a footprint the same way (KICAD.md "The prototype"). A research spike.
+* **Find a part** (the + beside Components, or Insert ▸ Component…): searches KiCad's footprint library and adds a footprint the same way (KICAD.md "The prototype").
 
 Custom parts last for the session: they are not kept across a reload.

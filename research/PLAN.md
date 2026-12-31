@@ -36,25 +36,14 @@ Grilled 2026-12-31.
 * **A person reads and writes only under their own uid.** Boards are private.
 * **No size or count caps in the early phases.** They come before launch.
 
-## Phase 6: KiCad parts, a research spike
-
-Whether Studio's parts could come from KiCad's open footprint library, tried far enough to decide. On the local branch `kicad-research`, not pushed: nothing here is decided, and the branch may be thrown away. What was learned is in `research/studio/KICAD.md`.
-
-- [x] A survey of the library: how many footprints, of what kinds, what a reader must understand, how many a cutter could make
-- [x] Scripts that fetch a pinned release, build a search index from it, and say what a newer release changes
-- [x] A reader for footprints, shared by the scripts and the editor, with tests
-- [x] A prototype in Studio: search the library, look at a footprint, add it to the parts
-- [x] `research/studio/KICAD.md`: what was learned, how a snapshot is kept up to date, what is undecided
-- [ ] **Scott's review**: pursue it or not, and the footprint question (one true footprint, two, or cutter-first)
-
-## Phase 7: UI tweaks
+## Phase 6: UI tweaks
 
 The many small things in Studio's look and behaviour that Scott wants to mock up and go through. A placeholder: the list is made when the phase starts.
 
 - [ ] UI tweaks, to be vibe coded
 - [ ] **Scott's review**
 
-## Phase 8: export
+## Phase 7: export
 
 A drawn board comes out as files that match it at true size. Grill its details when it starts: which layers a drawing has (copper, outline, holes), what a part's image contributes, where Export sits in the UI.
 
@@ -66,7 +55,7 @@ A drawn board comes out as files that match it at true size. Grill its details w
 - [ ] Tests: a small fixed drawing exports to known shapes and sizes
 - [ ] **Scott's review**
 
-## Phase 9: import
+## Phase 8: import
 
 A finished design comes onto the canvas. Grill its details when it starts: what a Gerber layer becomes (traces and pins, locked shapes, or a flat image), and the same for a PSD layer.
 
@@ -76,7 +65,7 @@ A finished design comes onto the canvas. Grill its details when it starts: what 
 - [ ] An imported board saves, reopens and exports like a drawn one
 - [ ] **Scott's review**
 
-## Phase 10: the cutter recipe
+## Phase 9: the cutter recipe
 
 What the home page promises: pick a board flavor, get a printable sheet with registration marks and a cut-ready SVG.
 

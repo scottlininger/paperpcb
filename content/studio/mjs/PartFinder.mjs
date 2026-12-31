@@ -2,7 +2,7 @@
  * @fileoverview Find a part: a dialog that searches KiCad's footprint
  * library, shows a footprint, and adds it to the parts in the sidebar or
  * places it on the board (research/studio/KICAD.md "The prototype"). A
- * research spike: the library's files are built locally by
+ * prototype: the library's files are built locally by
  * scripts/kicad/build.mjs and are not in the repository.
  */
 import Modal from './Modal.mjs';

@@ -17,6 +17,7 @@ Everything not started yet. The current work is in [PLAN.md](PLAN.md).
 * **Refresh a placed part** from a newer definition, as something a person opts into. `libraryId` is already kept.
 * **Custom parts that last**: converted and imported parts are gone on reload. Save them to the account.
 * **Convert to Component on nested groups.** Today it handles flat selections.
+* **KiCad parts, the open questions** (`research/studio/KICAD.md` "Undecided"): the footprint question (one true footprint with cutter copper derived, two, or cutter-first), whether to host a copy of the library, how much of it, and a test cut for the cutter's limits. Part files finer than one per library.
 * **More of KiCad**: `.kicad_sym`, zones, and the rest of what `research/studio/KICAD.md` lists as not read or undecided.
 * **A parts search** over a web API, if the library grows large.
 * **Copper pads drawn by hand** that traces can attach to.
