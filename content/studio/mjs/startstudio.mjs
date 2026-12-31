@@ -3,14 +3,28 @@
  * registers the icon sets, creates the editor and starts it.
  */
 import {registerIcons} from './icons.mjs';
-import {APP_NAME} from './config.mjs';
+import {APP_NAME, FIREBASE_CONFIG} from './config.mjs';
+import {hasFirebase} from './emulator.mjs';
 import EditorSite from './EditorSite.mjs';
 
 registerIcons();
 document.title = APP_NAME;
 
-const site = new EditorSite();
-// The test runner reaches the editor in its iframe through window.site, and
-// waits on site.ready (research/studio/TESTING.md "How the page works").
+// Firebase is loaded only when there is something to sign in to: a web app
+// in the config, or the local emulators. Studio works either way
+// (research/studio/SECURITY.md "Accounts").
+let auth = null;
+if (hasFirebase(FIREBASE_CONFIG)) {
+  try {
+    const {default: Auth} = await import('./Auth.mjs');
+    auth = new Auth({config: FIREBASE_CONFIG});
+  } catch (e) {
+    console.warn('[studio] accounts are unavailable', e);
+  }
+}
+
+const site = new EditorSite({auth});
+// Handy in the console. The tests have their own entry module
+// (tests/starttests.mjs).
 window.site = site;
 site.start();

@@ -1,0 +1,40 @@
+{
+  // PaperPCB's Realtime Database rules (research/studio/SECURITY.md "Rules").
+  // Built into database.rules.json by rules/build.mjs: edit this file, not
+  // that one.
+  "rules": {
+    // Nothing is readable or writable unless a rule below says so.
+    ".read": false,
+    ".write": false,
+
+    // A person's account: who they are, written by their own browser after
+    // each sign-in (content/studio/mjs/Auth.mjs). Theirs alone to read,
+    // write and delete.
+    "accounts": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['createdAt', 'email', 'name'])",
+
+        // What they are called. May be empty: a password account can be
+        // made before its name is set.
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        // The address they signed in with, as their token says, so nobody
+        // can claim another's.
+        "email": {
+          ".validate": "newData.isString() && newData.val().length <= 320 && newData.val() === auth.token.email"
+        },
+        // When the record was first written, by the server's clock. It
+        // never changes afterwards.
+        "createdAt": {
+          ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() : newData.val() === now)"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

@@ -50,7 +50,7 @@
 <body>
   <div id="qunit"></div>
   <div id="qunit-fixture"></div>
-  <iframe id="editorFrame" src="../"></iframe>
+  <iframe id="editorFrame" src="./editor.html"></iframe>
   <script src="https://code.jquery.com/qunit/qunit-2.19.4.js"></script>
   <script>
     // Hold QUnit until the editor inside the iframe finishes booting. The
@@ -172,6 +172,10 @@
     await import('./textTests.mjs' + v);
     await import('./documentCheckTests.mjs' + v);
     await import('./userContentTests.mjs' + v);
+    await import('./signinflowTests.mjs' + v);
+    await import('./signInPanelTests.mjs' + v);
+    await import('./accountButtonTests.mjs' + v);
+    await import('./emulatorTests.mjs' + v);
 
     QUnit.start();
   </script>

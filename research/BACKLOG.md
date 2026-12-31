@@ -5,7 +5,7 @@ Everything not started yet. The current work is in [PLAN.md](PLAN.md).
 ## Before launch
 
 * **Caps**: a size limit per image, an object count per board and a board count per account, in the Storage and database rules.
-* **The launch checklist**: take out the noindex header; a `robots.txt` that allows crawling and names `sitemap.xml`; no draft left in the nav that shouldn't be; the home page's hero image; "Edit this page on GitHub".
+* **The launch checklist**: put the landing page back at `/` (`content/home.ejs` becomes `index.ejs`, `nav.mjs`'s `home` becomes `/`, the 404 goes back to the plain layout with links to the docs and home, and `layouts/soon.ejs`, its branch in `base.ejs` and its CSS go); take out the noindex header; a `robots.txt` that allows crawling and names `sitemap.xml`; no draft left in the nav that shouldn't be; the home page's hero image; "Edit this page on GitHub".
 
 ## Studio
 

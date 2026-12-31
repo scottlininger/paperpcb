@@ -1,6 +1,7 @@
 /**
  * @fileoverview Every third-party module Studio uses, pinned, in one place.
- * Nothing else in Studio names a CDN address.
+ * Nothing else in Studio names a CDN address, except firebasedeps.mjs, which
+ * holds Firebase apart so that a page with nobody signed in never loads it.
  *
  * Two things can't come through a module and are pinned in index.html
  * instead: Shoelace's dark theme stylesheet, which must be the same version
@@ -25,3 +26,9 @@ export const MATERIAL_ICONS_URL = 'https://cdn.jsdelivr.net/npm/@material-symbol
 
 /** Bootstrap Icons, version 1.11.0: for the few Material has no icon for. */
 export const BOOTSTRAP_ICONS_URL = 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/icons/';
+
+/**
+ * Google Identity Services: the One Tap card. Google serves it unversioned
+ * only, as a classic script (GoogleIdentity.mjs loads it on demand).
+ */
+export const GOOGLE_IDENTITY_URL = 'https://accounts.google.com/gsi/client';

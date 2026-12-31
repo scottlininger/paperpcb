@@ -39,6 +39,7 @@ paperpcb/
 │   ├── docs.ejs          Sidebar, chapter and title, "Jump to", sections,
 │   │                     "Edit this page on GitHub", previous/next.
 │   ├── landing.ejs       The landing page's own markup, with landings.css.
+│   ├── soon.ejs          The coming-soon page: no header, no footer.
 │   ├── app.ejs           A page inside the header and footer, full width, no sidebar.
 │   ├── page.ejs          A plain page outside the docs, like the 404.
 │   └── partials/
@@ -47,7 +48,8 @@ paperpcb/
 │       └── sidebar.ejs   The breadcrumb and the docs menu.
 │
 ├── content/              The site, mirrored: where a file sits is its URL.
-│   ├── index.ejs         → /             The landing page.
+│   ├── index.ejs         → /             Coming soon, until launch.
+│   ├── home.ejs          → /home         The landing page.
 │   ├── 404.md            → /404.html     Firebase serves it for any missing page.
 │   ├── robots.txt        No crawling until launch.
 │   ├── site.webmanifest
@@ -66,6 +68,10 @@ paperpcb/
 │   ├── img/              Every image, in one flat folder.
 │   └── fonts/            Figtree and Fira Code.
 │
+├── rules/                The database rules: database.rules.src, build.mjs, which builds
+│                         database.rules.json from it, and tests/ for the emulator suite
+│                         (research/studio/SECURITY.md "Rules").
+├── database.rules.json   Built and committed: exactly what is deployed.
 ├── node_modules/         gitignored.
 └── www/                  gitignored. The build's output; Firebase serves this folder.
 ```
@@ -150,4 +156,6 @@ The site is deployed but kept out of search until Scott calls a launch:
 - an `X-Robots-Tag: noindex, nofollow` header on every path, in `firebase.json`
 - a `robots.txt` with `Disallow: /`
 
-Neither is security: nothing secret goes on the site. The launch checklist is in `BACKLOG.md`.
+- a coming-soon page at `/` (`content/index.ejs`, in the `soon` layout, which has no header or footer), so the address itself shows nothing of the site. The landing page is `content/home.ejs`, at `/home`; `nav.mjs`'s `home` is where the header's logo leads. The 404 page is in the `soon` layout too, with no links, so a mistyped address shows nothing of the site either. Every other page is at its real address for anyone who knows it.
+
+None of this is security: nothing secret goes on the site. The launch checklist is in `BACKLOG.md`.

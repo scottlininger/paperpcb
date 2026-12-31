@@ -1,5 +1,6 @@
 <%#
   Every page: <head>, the header, the page's layout (main), the footer.
+  The soon layout stands alone, with neither.
   docs.css and landings.css expect header, main and footer straight inside <body>.
 %><!DOCTYPE html>
 <html lang="en" data-theme="dark">
@@ -40,8 +41,12 @@
     <% } %>
   </head>
   <body>
+    <% if (page.layout === 'soon') { %>
+    <%- main %>
+    <% } else { %>
     <%- include('partials/header') %>
     <%- main %>
     <%- include('partials/footer') %>
+    <% } %>
   </body>
 </html>

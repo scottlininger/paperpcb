@@ -12,13 +12,15 @@ Where everything lives, and how the build reads it, is in `research/STRUCTURE.md
 * `nav.mjs`: the header's links and the docs' chapters. The build fails when it and `content/docs/` disagree. A page that isn't written yet is a `draft: true` page that says "coming soon".
 * `content/studio/`: Studio, the board editor, at `/studio/`, with its tests at `/studio/tests/`. The build copies the folder untouched. How it works is in `research/studio/` (ARCHITECTURE, UI, TESTING, COMPONENTS, TRACES).
 * `content/tools/`: Scott's quick proofs of concept, one folder each, deployed with the site (`content/tools/README.md`). The build copies the folder untouched. They aren't held to the rules below: don't tidy them unless asked, and nothing outside the folder imports from it. `PcbMaker/` converts Gerber zips and PSDs into per-layer SVG, PNG, STL and STEP; Studio's import and export are built from copies of its parsers.
+* `rules/`: the database rules. Edit `rules/database.rules.src`, then `node rules/build.mjs` writes `database.rules.json`, which is committed. Never edit the built file.
 * `research/`: the plan, the backlog, the ground rules, the vocabulary, and the as-built docs. `research/design/` holds source artwork (PSDs). Never served.
 
 ## Commands
 
 * `npm run build`: builds `content/` into `www/`, and fails on a broken link, a missing image, or a docs page and `nav.mjs` that disagree.
 * `npm run dev`: rebuilds on every change and serves `www/` with `firebase serve` at http://localhost:5070. `npm run watch` only rebuilds.
-* `npm test`: the build's tests (`node --test`). Studio's tests run in the browser, at http://localhost:5070/studio/tests/ (`research/studio/TESTING.md`).
+* `npm test`: the build's tests (`node --test`), and that `database.rules.json` is up to date.
+* `npm run emulators`: the Auth and database emulators (ports 9199 and 9110), for http://localhost:5070/studio/?emulator. `npm run test:emulator`: the rules' tests, run against them. Studio's tests run in the browser, at http://localhost:5070/studio/tests/ (`research/studio/TESTING.md`).
 
 ## Process
 
@@ -37,7 +39,7 @@ For Studio and anything new in the browser, but not `tools/`. The build's script
 * The product's name comes from `config.mjs`, never a literal in code.
 * JSDoc on classes and public methods. Comments explain why, not what.
 * Comments cite the as-built docs (`research/studio/X.md "Section"`, `research/VOCAB.md`), **never PLAN.md**: a phase is deleted from PLAN.md when it ends, and the citation would point at nothing.
-* Third-party code is imported only through `deps.mjs`, at pinned versions. Firebase is imported only by `Store.mjs` and `Auth.mjs`, through `firebaseapp.mjs`'s one app; everything else gets a `Store` or an `Auth`.
+* Third-party code is imported only through `deps.mjs`, at pinned versions, and Firebase through `firebasedeps.mjs`, kept apart so a page loads it only when there is something to sign in to. Firebase is imported only by `Store.mjs` and `Auth.mjs`, through `firebaseapp.mjs`'s one app; everything else gets a `Store` or an `Auth`.
 * UI renders from store state: a click writes to the store, the DOM updates when the change comes back. The drawing is the exception: the canvas and the command stack are its truth, and anything undoable goes through `site.commandStack`.
 * Strings from a person or a file (a board's name, a file name, a layer name) reach the DOM only through `textContent` or a property, never `innerHTML`. Addresses, enum-like values and numbers go through a check, an allowlist or a clamp before they touch `src`, a class name or a `data-` attribute: `text.mjs` has the checks, and `documentcheck.mjs` holds an opened file to what the editor writes (`research/studio/SECURITY.md`).
 
@@ -54,11 +56,11 @@ For Studio and anything new in the browser, but not `tools/`. The build's script
 
 * **Browser testing and checks use the chrome-devtools MCP (`mcp__chrome-devtools__*`), never claude-in-chrome.** The regular Chrome profile reuses its cache and shows stale modules as failures; a chrome-devtools page in an `isolatedContext` starts with an empty cache, and reloads there take `ignoreCache`.
 * **Serve locally with `firebase serve --only hosting`**, never a plain static server and not `firebase emulators:start`: it applies `firebase.json`'s clean URLs, redirects and headers, as the live site does. `npm run dev` runs it on port 5070 beside the watcher; on its own it needs a build first (`npm run build && firebase serve --only hosting --port 5070`). It reads `firebase.json` only when it starts.
-* Logic with edge cases gets tests in the same phase it is written. Tests never load Firebase: they use mocks.
+* Logic with edge cases gets tests in the same phase it is written. Tests never load Firebase: they use mocks. A change to the rules gets a test in `rules/tests/`.
 * **Keep the chrome-devtools windows few.** Reuse one working page with `navigate_page` instead of opening another per check. Before handing work back, `list_pages` and close every page Claude opened that isn't still needed. Never close pages Scott opened, and never the last page.
 * `npm test` runs the build's tests. A change to `scripts/` gets a test there.
-* Studio's QUnit suites run at `/studio/tests/`: 159 tests against the real editor in an iframe. Run them after any change to `content/studio/`, in a fresh isolated context (`research/studio/TESTING.md`).
+* Studio's QUnit suites run at `/studio/tests/`: 188 tests against the real editor in an iframe, with a `FakeAuth`. Run them after any change to `content/studio/`, in a fresh isolated context (`research/studio/TESTING.md`).
 
 ## Data
 
-* None yet: Hosting only. PLAN.md "Decided" has the tree that Phases 4 and 5 build (`accounts/{uid}`, `boards/{uid}/{boardId}`, `boardObjects/{uid}/{boardId}/{objectId}`, images in Storage, a person reading and writing only under their own uid). When it's built, this section says where it lives and points at `research/studio/DATA.md`.
+* Realtime Database, project `paperpcb`. So far `accounts/{uid}` (name, email, createdAt), readable and writable only by that person (`research/studio/SECURITY.md` "Rules"). PLAN.md "Decided" has the rest of the tree, which the saved-boards phase builds (`boards/{uid}/{boardId}`, `boardObjects/{uid}/{boardId}/{objectId}`, images in Storage). When it's built, this section says where it lives and points at `research/studio/DATA.md`.

@@ -9,12 +9,17 @@
     "build": "node scripts/build.mjs",
     "watch": "node scripts/watch.mjs",
     "dev": "node scripts/watch.mjs --serve",
-    "test": "node --test scripts/tests/*.test.mjs"
+    "test": "node --test scripts/tests/*.test.mjs",
+    "emulators": "node rules/build.mjs && firebase emulators:start --only auth,database",
+    "test:emulator": "node rules/build.mjs && firebase emulators:exec --only auth,database \"node --test --test-concurrency=1 --test-force-exit --test-timeout=60000 rules/tests/*.test.mjs\""
   },
   "dependencies": {
     "ejs": "^7.0.2",
     "highlight.js": "^11.12.0",
     "marked": "^18.4.0",
     "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "firebase": "^12.19.0"
   }
 }

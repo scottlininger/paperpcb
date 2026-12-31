@@ -1,10 +1,12 @@
 # Studio: testing
 
-Studio's tests are QUnit suites that run in the browser at http://localhost:5070/studio/tests/ (`npm run dev`). There are 159 tests with 663 assertions. The build's own tests are separate (`npm test`).
+Studio's tests are QUnit suites that run in the browser at http://localhost:5070/studio/tests/ (`npm run dev`). There are 188 tests with 754 assertions. The build's own tests are separate (`npm test`), and so are the database rules' (`npm run test:emulator`).
 
 ## How the page works
 
-The test page is a thin QUnit harness. It mounts the real editor in a hidden iframe (`../`, the Studio page), so the editor writes into its own document, `InputManager`'s listeners are scoped to the iframe, and Fabric runs against a real canvas. Nothing is mocked.
+The test page is a thin QUnit harness. It mounts the real editor in a hidden iframe, so the editor writes into its own document, `InputManager`'s listeners are scoped to the iframe, and Fabric runs against a real canvas. Nothing is mocked but sign-in.
+
+The iframe's page is `tests/editor.html`, a copy of Studio's page whose entry module is `tests/starttests.mjs`: the same as `mjs/startstudio.mjs`, with a `FakeAuth` (`tests/mocks/FakeAuth.mjs`) in place of Firebase. The tests never load Firebase. `FakeAuth` has Auth's methods, records each call, signs people in and out with `become()` and `becomeNobody()`, and fails the next call of a method with `failNext(method, code)`.
 
 QUnit is held (`autostart = false`) until the iframe's `window.site.ready` resolves. The suites are imported after that, so none sees a half-started editor.
 
@@ -27,6 +29,15 @@ Copy one of the `*Tests.mjs` files, and add `await import('./newTests.mjs' + v);
   ```js
   assert.strictEqual(shape.entity?.constructor?.kind, 'pin');
   ```
+
+## The emulators
+
+Sign-in and the database can be tried locally with no real account:
+
+1. `npm run emulators` starts the Auth emulator (port 9199) and the database emulator (port 9110) with the built rules.
+2. Open http://localhost:5070/studio/?emulator. On localhost, `?emulator` points Auth and the database at the emulators for the rest of the tab's session (`mjs/emulator.mjs`, `mjs/firebaseapp.mjs`). The Google button opens the emulator's own stand-in for Google.
+
+`npm run test:emulator` starts the emulators, runs `rules/tests/*.test.mjs` against them as real signed-in clients, and stops them.
 
 ## QUnit
 

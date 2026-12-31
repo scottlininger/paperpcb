@@ -95,6 +95,23 @@ body > main.plain-page {
   padding-block: calc(var(--pico-spacing) * 2);
 }
 
+/* The coming-soon page (layouts/soon.ejs): one block, centred in the window. */
+body > main.coming-soon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  gap: var(--pico-spacing);
+  text-align: center;
+}
+
+/* The gap spaces them; the docs' own margins would add to it. */
+body > main.coming-soon > * {
+  margin: 0;
+}
+
 /* Code, highlighted by highlight.js at build time. */
 pre code.hljs {
   display: block;

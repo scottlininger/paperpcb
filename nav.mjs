@@ -10,6 +10,12 @@
  *     "Drafts").
  */
 const nav = {
+  /**
+   * Where the logo leads. Until launch "/" is a coming-soon page and the
+   * landing page is here (research/STRUCTURE.md "Before launch").
+   */
+  home: '/home',
+
   /** The links across the top of every page. */
   header: [
     { label: 'Studio', path: '/studio/' },

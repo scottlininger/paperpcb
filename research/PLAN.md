@@ -7,10 +7,10 @@ How it's run: [GROUND_RULES.md](GROUND_RULES.md). What's waiting: [BACKLOG.md](B
 ## Where it stands
 
 * **The site** is static HTML, built from `content/` into `www/` by a short Node script (`research/STRUCTURE.md`). Two docs pages are written; the other 41 in the nav are drafts.
-* **Studio** (`content/studio/`, about 6,700 lines with 159 QUnit tests) is a 2D board editor on Fabric and Shoelace, served at `/studio/`. It places parts, pins and pin-to-pin traces, has undo, a parts library, KiCad footprint import, and saves a `.paperpcb.json` file to disk (`research/studio/`). It has no export, no sign-in and no cloud saving.
+* **Studio** (`content/studio/`, about 7,700 lines with 188 QUnit tests) is a 2D board editor on Fabric and Shoelace, served at `/studio/`. It places parts, pins and pin-to-pin traces, has undo, a parts library, KiCad footprint import, and saves a `.paperpcb.json` file to disk (`research/studio/`). It has sign-in (Google, One Tap, and email with a password), which writes the person's `accounts/{uid}` record (`research/studio/SECURITY.md` "Accounts"). It has no export and no cloud saving.
 * **PcbMaker** (`content/tools/PcbMaker/`, about 2,250 lines) converts finished designs: Gerber zips and PSDs in; per-layer SVG, PNG, STL and STEP out. `parseGerber.js`, `parsePsd.js`, `svgUtils.js` and `export3d.js` are what Studio's import and export will be built from. Its esm.sh imports of `replicad` and `polygon-clipping` are unpinned.
 * **Not there yet**: export and import in Studio; board flavors, the printable sheet, the combined cut SVG.
-* **Firebase**: Hosting only, project `paperpcb`. paperpcb.org serves a deploy from 2026-02-08, older than the docs site.
+* **Firebase**, project `paperpcb`: Hosting, Auth and the Realtime Database are live, with the rules for `accounts/{uid}` deployed. Storage is on and unused. paperpcb.org shows a coming-soon page at `/`; the landing page is at `/home` and Studio at `/studio/` (`research/STRUCTURE.md` "Before launch").
 
 ## Decided
 
@@ -27,7 +27,7 @@ Grilled 2026-12-31.
 
 ### Firebase
 
-* **One project, `paperpcb`**, gaining Auth, Realtime Database and Storage. Blaze plan (Scott believes it's already on).
+* **One project, `paperpcb`**, on the Blaze plan: Auth, Realtime Database and Storage.
 * **Sign-in is Google and email with a password**, with a sign-in panel. No anonymous accounts.
 * **No Cloud Functions to start.** The client writes its own `accounts/{uid}`.
 * **The word is "board".** A saved board is its drawing: the objects on the canvas.
@@ -46,23 +46,6 @@ Grilled 2026-12-31.
 * **A person reads and writes only under their own uid.** Boards are private.
 * **No size or count caps in the early phases.** They come before launch.
 
-## Phase 4: accounts
-
-A person can sign up, sign in and sign out in Studio.
-
-- [ ] Check the `paperpcb` project is on Blaze (Scott)
-- [ ] In the Firebase console: Auth with Google and email/password, the authorized domains, a Realtime Database, a web app for its config, a Google client id for One Tap (Scott, with a checklist from Claude)
-- [ ] `deps.mjs` gains Firebase, pinned; `firebaseapp.mjs` with the `?emulator` switch
-- [ ] `Auth.mjs`, `signinflow.mjs`, `GoogleIdentity.mjs`, the sign-in panel and its CSS, restyled to the editor's dark palette
-- [ ] After sign-in the client writes `accounts/{uid}` (createdAt only the first time)
-- [ ] The header's avatar becomes the account button: sign in, who is signed in, sign out
-- [ ] `rules/` and `rules/build.mjs`; `database.rules.json` with `accounts/{uid}`, readable and writable only by that uid, every field validated
-- [ ] `firebase.json`: the database and its predeploy check, the Auth and database emulators on their own ports
-- [ ] Tests: the sign-in flow and panel with `FakeAuth`; an emulator suite for the rules
-- [ ] `research/studio/SECURITY.md` ("Accounts", "Rules")
-- [ ] Deploy the rules and the site, on Scott's OK; sign in on paperpcb.org
-- [ ] **Scott's review**
-
 ## Phase 5: saved boards
 
 A board saved on one machine opens on another. Grill its details when it starts: what the open board does on sign-out and on sign-in, how the board list looks, what happens when an image is missing.
@@ -80,7 +63,7 @@ A board saved on one machine opens on another. Grill its details when it starts:
 - [ ] The file format's version goes up; older files still open
 - [ ] Tests: ids, the image store and change tracking with mocks; saving and opening with `MockStore`; the emulator suite for the rules; a live test page under a `debug-test-` board
 - [ ] `research/studio/DATA.md`; `CLAUDE.md`'s "Data" section
-- [ ] **Scott's review**
+- [ ] **Scott's review**, which also checks that Continue with Google works on paperpcb.org. At the end of the accounts phase it failed with `redirect_uri_mismatch` although `https://paperpcb.org/__/auth/handler` was among the Google client's authorized redirect URIs: most likely the change had not applied yet. If it still fails, compare the client's list with the address in the error, character for character
 
 ## Phase 6: export
 

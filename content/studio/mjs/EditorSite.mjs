@@ -32,11 +32,15 @@ import { adopt as adoptEntity } from './entities/registry.mjs';
 import { layerRank } from './layers.mjs';
 import { safeIconName } from './text.mjs';
 import { checkObjects } from './documentcheck.mjs';
+import AccountButton from './AccountButton.mjs';
 import { PRODUCT_NAME } from './config.mjs';
 import { PX_PER_MM, DEFAULT_GRID_MM, DEFAULT_ZOOM, formatLength, mmToIn } from './units.mjs';
 
 export default class EditorSite {
-  constructor() {
+  // `auth` is an Auth, a stand-in with the same methods, or null when there
+  // is nothing to sign in to (startstudio.mjs).
+  constructor({ auth = null } = {}) {
+    this.auth = auth;
     this.Fabric = fabric;
     this.menus = menus;
     // Catalog entries; populated from the ComponentLibrary manifest once
@@ -66,6 +70,9 @@ export default class EditorSite {
 
   async init() {
     this._renderShell();
+    // The logo's address is worked out from this module, so the page that
+    // hosts the editor can sit in any folder (the tests' page does).
+    document.querySelector('.pcb-logo').src = new URL('../img/paperpcb.svg', import.meta.url).href;
     this._renderMenus();
     this._mountFabric();
 
@@ -99,6 +106,12 @@ export default class EditorSite {
     }
 
     this.inspector = new Inspector({ site: this });
+
+    // Not awaited: who is signed in can arrive after the editor is ready.
+    this.accountButton = new AccountButton({
+      site: this, auth: this.auth, element: document.getElementById('accountButton'),
+    });
+    this.accountButton.start();
 
     for (const [id, Klass] of Object.entries(tools)) {
       this.tools[id] = new Klass({ site: this });
@@ -857,7 +870,7 @@ export default class EditorSite {
       <div class="pcb-app-container">
         <header class="pcb-header">
           <div class="pcb-header-left">
-            <img class="pcb-logo" src="img/paperpcb.svg" alt="" />
+            <img class="pcb-logo" alt="" />
             <div class="pcb-header-divider"></div>
             <input class="pcb-project-name" id="boardName" type="text" value="Untitled-PCB" spellcheck="false" autocomplete="off" />
           </div>
@@ -868,7 +881,7 @@ export default class EditorSite {
             <sl-button class="pcb-primary" pill size="small" variant="primary" id="btnExport">
               <sl-icon name="download" slot="prefix"></sl-icon> Export
             </sl-button>
-            <sl-icon name="account_circle" class="pcb-header-account"></sl-icon>
+            <div class="pcb-account" id="accountButton"></div>
           </div>
         </header>
 

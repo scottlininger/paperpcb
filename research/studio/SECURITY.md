@@ -1,6 +1,30 @@
 # Studio: security
 
-What Studio trusts and what it checks. Accounts and database rules are added to this page when they are built.
+What Studio trusts and what it checks.
+
+## Accounts
+
+Studio works with nobody signed in: drawing, the parts library, and saving to and opening from a file need no account. An account is for what is kept on the server.
+
+* **Two ways in**: Google, and an email with a password. No anonymous accounts.
+* **`mjs/Auth.mjs` is the one module that talks to Firebase Auth.** Everything else is handed an Auth and never sees Firebase; the tests hand over a stand-in (`tests/mocks/FakeAuth.mjs`).
+* **Firebase is not loaded unless there is something to sign in to**: an `apiKey` in `config.mjs`'s `FIREBASE_CONFIG`, or the local emulators. `startstudio.mjs` decides with `mjs/emulator.mjs`, which imports nothing, and only then imports `Auth.mjs`. With neither, the account button stays empty.
+* **The account button** (`mjs/AccountButton.mjs`, in the header) draws from Auth's state: Sign in when nobody is, the person's name with a Sign out menu when someone is. A click only asks Auth to do something; the button redraws when Auth says who is signed in changed.
+* **The sign-in panel** (`mjs/SignInPanel.mjs`) opens in a dialog: Continue with Google, then email and password, with Forgot password? and Create an account. What it shows after each answer from Firebase is decided in `mjs/signinflow.mjs`, which has no DOM, so every path is tested. Its inputs are plain `<input>`s in a real `<form>`, so password managers can fill them.
+* **One email, one account.** When a sign-up meets an email that already has an account, the panel offers the ways into it. When Google meets an email that has a password account, the panel asks for the password once and adds Google to that account.
+* **Google's window names paperpcb.org.** `FIREBASE_CONFIG.authDomain` is `paperpcb.org`, not the project's `firebaseapp.com` address, so the popup says "to continue to paperpcb.org". It works because Hosting serves Firebase's sign-in handler on that domain (`/__/auth/handler`), the Google client lists `https://paperpcb.org/__/auth/handler` among its authorized redirect URIs, and `paperpcb.org` is one of Auth's authorized domains. Local development uses the same handler, on the live site.
+* **Google One Tap** (`mjs/GoogleIdentity.mjs`) shows only when `GOOGLE_CLIENT_ID` is set and Google's script loads. Without it the panel's own Google button, Firebase's popup, still works.
+* **The account record.** After every sign-in, and when a session is restored on page load, `Auth.mjs` writes `accounts/{uid}`: the name and email as they are now, and `createdAt` the first time only. A failed write is logged and the person stays signed in.
+* **No email verification yet.** Nothing depends on an address being proven until a board can be shared with a named person.
+
+## Rules
+
+The Realtime Database's rules are the only thing that protects its data: the web app's configuration is public. They are written in `rules/database.rules.src`, built into `database.rules.json` by `rules/build.mjs` (which fills in `@include` lines, since the rules language has none), and the built file is committed so git shows exactly what is deployed. `npm test` fails when it is stale, and `firebase deploy --only database` refuses to deploy a stale one.
+
+* **Nothing is readable or writable** unless a rule says so.
+* **`accounts/{uid}`** is readable and writable only by the person signed in as that uid, who may also delete it. It holds exactly `name` (text, up to 100 characters, may be empty), `email` (the address in the person's own token) and `createdAt` (the server's time when first written, and never changed after).
+
+`rules/tests/rules.test.mjs` tries each of these as real signed-in clients against the emulators (`npm run test:emulator`).
 
 ## User content
 

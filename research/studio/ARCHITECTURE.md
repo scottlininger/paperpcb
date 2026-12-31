@@ -13,9 +13,13 @@ content/studio/
 ├── tests/                The QUnit suites and their runner (TESTING.md).
 └── mjs/
     ├── startstudio.mjs   The entry module: registers the icons, creates EditorSite, starts it.
-    ├── deps.mjs          Every third-party module, pinned. Nothing else names a CDN.
+    ├── deps.mjs          Every third-party module, pinned. Nothing else names a CDN,
+    │                     but firebasedeps.mjs: Firebase, apart so it loads only when needed.
     ├── config.mjs        The product's name and the addresses Studio links to.
     ├── EditorSite.mjs    The top-level class. start() writes the DOM and wires everything.
+    ├── emulator.mjs, firebaseapp.mjs, Auth.mjs, GoogleIdentity.mjs, signinflow.mjs,
+    │   SignInPanel.mjs, AccountButton.mjs
+    │                     Accounts (SECURITY.md "Accounts").
     ├── text.mjs          Checks for strings from a file: icon names, image addresses.
     ├── documentcheck.mjs What an opened file or a pasted payload may contain (SECURITY.md).
     ├── menus.mjs         The menus, as data: File, Edit, View, Insert, Help.
@@ -43,11 +47,11 @@ content/studio/
 
 `EditorSite` is the app. Every manager and tool is made with `new Thing({ site })` and reaches shared state through it: `site.fabric` (the canvas), `site.Fabric` (the library), `site.commandStack`, `site.tools`, `site.currentTool`, `site.bondRegistry`, `site.inspector`.
 
-Creating an `EditorSite` starts nothing. `startstudio.mjs` creates it, puts it on `window.site` for the tests, and calls `site.start()`, which runs `init()` once and keeps its promise as `site.ready`. The tests wait on that.
+Creating an `EditorSite` starts nothing. `startstudio.mjs` creates it with `new EditorSite({auth})`, where `auth` is an `Auth` or null when there is nothing to sign in to, and calls `site.start()`, which runs `init()` once and keeps its promise as `site.ready`. The tests have their own entry module, which passes a `FakeAuth` (TESTING.md "How the page works").
 
 ## Third-party code
 
-All of it comes through `mjs/deps.mjs`, pinned: Fabric 6.0.2, Shoelace 2.12.0 (its autoloader, which registers a component the first time its tag appears), Material Symbols and Bootstrap Icons. Two things can't come through a module and are pinned in `index.html`: Shoelace's dark theme stylesheet, which must match `deps.mjs`'s version, and the Inter font.
+All of it comes through `mjs/deps.mjs`, pinned: Fabric 6.0.2, Shoelace 2.12.0 (its autoloader, which registers a component the first time its tag appears), Material Symbols and Bootstrap Icons. Firebase 12.19.0 is in `mjs/firebasedeps.mjs`, apart, because every page imports `deps.mjs` and Firebase should only load when there is something to sign in to; only `Auth.mjs` and `firebaseapp.mjs` import it. Google's One Tap script is served unversioned only, and is loaded on demand. Two things can't come through a module and are pinned in `index.html`: Shoelace's dark theme stylesheet, which must match `deps.mjs`'s version, and the Inter font.
 
 Shoelace's autoloader finds where to fetch components from by looking for its own `<script>` tag. Imported as a module it has none, so `deps.mjs` calls `setBasePath`.
 

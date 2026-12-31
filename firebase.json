@@ -1,4 +1,22 @@
 {
+  "emulators": {
+    "auth": {
+      "port": 9199
+    },
+    "database": {
+      "port": 9110
+    },
+    "ui": {
+      "enabled": false
+    },
+    "singleProjectMode": true
+  },
+  "database": {
+    "rules": "database.rules.json",
+    "predeploy": [
+      "node \"$PROJECT_DIR/rules/build.mjs\" --check"
+    ]
+  },
   "hosting": {
     "public": "www",
     "cleanUrls": true,
